@@ -3633,6 +3633,7 @@ function dayPick12(){
  try{
   var r=AGE.dayPick(inp, selKey);
   if(!r||!APP_DAY[r.main]) r=null;
+  if(r){ var D0=_buildDay11(selKey); if(D0&&D0.sc!=null){ var m2=pickMain12(r,D0.sc); if(m2!==r.main){ r=Object.assign({},r,{main:m2,line:0,main0:r.main}); } } }
   return (_dp12[key]=r);
  }catch(e){
   var pk=inp.date+'|'+selKey;            // нет нужных кусков таблиц — догрузить и перерисовать один раз
@@ -3695,13 +3696,22 @@ function dayTier12(){ var r=dayPick12(); return r&&r.tier?tierBadge(r.tier):''; 
 // К-3 (аудит математики 19.12): слово дня не спорит с темой дня движка. Тема «пауза/давление» — слово не выше
 // «хороший»; тема «действие/деньги» — не ниже «с трением». Число балла не меняется; меняется только слово и цвет.
 var _VORD=['тихий','с трением','ровный','хороший','сильный'];
-var _buildDay11=buildDay;
+// Слепой обзор 19.12 (блокирующее 1): сильный день (≥ 70) не получает главной карточкой «паузу/давление»,
+// слабый (≤ 30) — «действие/деньги»: берётся следующая по весу карточка движка с другой темой (если есть).
+function pickMain12(r,sc){
+ var bad=sc>=70?['пауза','давление']:(sc<=30?['действие','деньги']:[]);
+ if(!bad.length||!APP_DAY[r.main]||bad.indexOf(APP_DAY[r.main].theme)<0) return r.main;
+ var alt=(r.cards||[]).filter(function(k){ return APP_DAY[k]&&bad.indexOf(APP_DAY[k].theme)<0; });
+ return alt.length?alt[0]:r.main;
+}
+var _buildDay11=buildDay, _ageSeen12=false;
 buildDay=function(key){
  var r=_buildDay11(key);
  try{
+  if(window.AGE&&AGE.dayPick&&!_ageSeen12){ _ageSeen12=true; for(var ck in _dayCache) delete _dayCache[ck]; }   // обзор 19.12 №11: дни, собранные до загрузки движка, пересобрать
   if(r&&r.v&&window.AGE&&AGE.dayPick){
    var P=getActive(), inp=engineInput12(P); inp.ref=key;
-   var dp=AGE.dayPick(inp,key), th=dp&&APP_DAY[dp.main]&&APP_DAY[dp.main].theme, i=_VORD.indexOf(r.v);
+   var dp=AGE.dayPick(inp,key), mk=dp?pickMain12(dp,r.sc):null, th=mk&&APP_DAY[mk]&&APP_DAY[mk].theme, i=_VORD.indexOf(r.v);
    if(i>=0&&th){
     if((th==='пауза'||th==='давление')&&i>3) i=3;
     if((th==='действие'||th==='деньги')&&i<1) i=1;
@@ -5642,7 +5652,7 @@ renderToday=function(){
    +'<div class="score12" data-t="score"><span class="big">'+d.sc+'</span><div class="meta"><span class="avg sclbl">оценка дня из 100</span><span style="display:flex;align-items:center;gap:6px"><span class="vpill v-'+vkey(d.v)+'">'+d.v+'</span></span><span class="avg">'+dayTier12w()+'</span>'+streak12(isToday)+'</div>'+shareBtn('day')+'</div>'
    +ctxLine(d)
    +dayMain(d)
-   +(quiet?'<div class="w3quiet">'+helpLinkHTML()+'</div>':'')
+   // обзор 19.12 №12: ссылка «где помощь» больше не привязана к баллу дня (низкий балл ≠ сигнал кризиса; AI-SAFETY §3) — она в меню и при тяжёлых словах
    +'<div id="wslot"></div>'
    +nextLine(d)
    +whyHTML(d)
@@ -6090,7 +6100,7 @@ if(agn()&&AGN.ready&&AGN.ready.then) AGN.ready.then(afterBridge,afterBridge);
    после первого кадра; (2) центр ленты ставит ResizeObserver после естественной раскладки кадра, без чтения offsetLeft в коде
    отрисовки (принудительная раскладка); (3) контекст года (365 баллов) до первого кадра берётся из сохранённого, сам расчёт —
    после первого кадра частями по месяцу; разошлось — сохраняем новый и перерисовываем. Тексты и расчёт не меняются. */
-var AG_BUILD='8f07b468774c';                     // make_v12: хэш страницы — другая сборка = другой ключ сохранённого контекста
+var AG_BUILD='3eec10bf2117';                     // make_v12: хэш страницы — другая сборка = другой ключ сохранённого контекста
 var _aff=[], _affDone=false;
 function afterFirstFrame(fn){ if(_affDone){ setTimeout(fn,0); return; } _aff.push(fn); }
 W3.afterFirstFrame=afterFirstFrame;
