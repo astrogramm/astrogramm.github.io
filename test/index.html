@@ -1356,6 +1356,9 @@ html.ui3{--u3c:#FF9A8B;--u3l:#B89CFF;--u3g1:#F7E2A0;--u3g2:#E6C77A;--u3g3:#C9A24
 html.ui3 #s-me.u3on .orbbar{padding-bottom:6px}
 @media (prefers-reduced-motion:reduce){.u3gbtn::after{animation:none;display:none}}
 @media (max-width:360px){.u3d{width:32px}.u3lvl{width:70px}.u3hex{width:56px;height:64px}.u3hex b{font-size:24px}.u3t .n{font-size:46px}}
+
+/* обзор 19.12 №7: число дня в клетке месяца, читаемо */
+#grid .gc .an.scn{font-size:13px;font-weight:600;letter-spacing:0;opacity:1}
 </style>
 </head><body>
 <div class="stars" id="st"></div>
@@ -1366,7 +1369,7 @@ html.ui3 #s-me.u3on .orbbar{padding-bottom:6px}
     <div class="cal-h"><button id="pm">‹</button><span class="mn" id="mn"></span><button id="nm">›</button></div>
     <div class="calbg12" id="calbg12" hidden></div><div class="wd7"><span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Нд</span></div>
     <div class="grid" id="grid"></div>
-    <div class="legend"><span><i style="background:var(--v-strong)"></i>сильний і добрий</span><span><i style="background:var(--v-even)"></i>рівний</span><span><i style="background:var(--v-quiet)"></i>з тертям і тихий</span></div>
+    <div class="legend"><span><i style="background:var(--v-strong)"></i>сильний і добрий</span><span><i style="background:var(--v-even)"></i>рівний</span><span><i style="background:var(--v-quiet)"></i>з тертям і слабкий</span></div>
     <button class="fullbtn" id="btn-goal" style="margin-top:16px">Підібрати день під мету<span>оцінка обраного дня та найкращі дати на 3 місяці</span></button>
     <div id="goalbox" style="display:none">
       <div class="evhint">день: <b id="ev-date"></b> · обери мету — оціню цей день і підберу найкращі дати</div>
@@ -2001,7 +2004,7 @@ function bindSynHelp(){
 /* --- лента недели --- */
 // ================= Astrogramm · лента недели + карусель тем =================
 
-const VEMO=[[80,'◆',"сильний"],[62,'◇',"добрий"],[40,'○',"рівний"],[25,'·',"з тертям"],[0,'·','тихий']];
+const VEMO=[[80,'◆',"сильний"],[62,'◇',"добрий"],[40,'○',"рівний"],[25,'·',"з тертям"],[0,'·',"слабкий"]];
 function emoOf(sc){ for(var i=0;i<VEMO.length;i++) if(sc>=VEMO[i][0]) return VEMO[i]; return VEMO[VEMO.length-1]; }
 
 function shiftKey(key,n){
@@ -3061,7 +3064,7 @@ function buildDay(key){
     // вердикт — относительно СВОЕГО среднего, а не абстрактной середины шкалы.
     // Иначе слово и число расходятся: 42 при среднем 63 это не «ровный», а «ниже обычного».
     var dv=rec.sc-ctx.avg;
-    rec.v = dv>=18?"сильний" : dv>=7?"добрий" : dv>=-7?"рівний" : dv>=-18?"з тертям":'тихий';
+    rec.v = dv>=18?"сильний" : dv>=7?"добрий" : dv>=-7?"рівний" : dv>=-18?"з тертям":"слабкий";
     rec.vc = VCOL12[rec.v];
     rec.dv=dv;
   } else {
@@ -3225,7 +3228,7 @@ function divBar(label,val,maxAbs){
  return '<div class="divrow"><div class="dl">'+label+'</div><div class="divtrack">'+bar+'</div><div class="divval '+cls+'">'+(val>0?'+':'')+val+'</div></div>';
 }
 function ctxLine(d){
- var s="<div class=\"stats12\"><div><span>твій середній день</span><b>"+d.ctx.avg+"</b></div><div><span>найкращий день року</span><b>"+d.ctx.best+"</b></div><div><span>найтихіший день</span><b>"+d.ctx.worst+'</b></div></div><div class="ctx12">';
+ var s="<div class=\"stats12\"><div><span>твій середній день</span><b>"+d.ctx.avg+"</b></div><div><span>найкращий день року</span><b>"+d.ctx.best+"</b></div><div><span>найслабший день</span><b>"+d.ctx.worst+'</b></div></div><div class="ctx12">';
  if(d.peak) s+=" &nbsp;<b style=\"color:#ffd76b\">★ пік тижня</b>";
  if(d.run[0]==='hi'&&d.run[1]>=2) s+=' &nbsp;<b style="color:#b7e3a1">'+d.run[1]+"-й сильний поспіль</b>";
  if(d.run[0]==='lo'&&d.run[1]>=2) s+=' &nbsp;<b style="color:#e0946b">'+d.run[1]+"-й важкий поспіль</b>";
@@ -3481,12 +3484,12 @@ function personalDay(base,P){
  return d;
 }
 function verdict2(sc){
- var w=sc>=80?"сильний":sc>=62?"добрий":sc>=40?"рівний":sc>=25?"з тертям":'тихий';
+ var w=sc>=80?"сильний":sc>=62?"добрий":sc>=40?"рівний":sc>=25?"з тертям":"слабкий";
  return [w,VCOL12[w]];
 }
 // v12: цвет слова вердикта для текста на тёмном фоне; заливка плашек и ячеек — классы v-* (DESIGN-SYSTEM §4)
-var VCOL12={"сильний":'#70AD47',"добрий":'#8FBF6F',"рівний":'#C9A94A',"з тертям":'#D98F5A','тихий':'#C85A4A'};
-function vkey(w){return {"сильний":'s',"добрий":'g',"рівний":'e',"з тертям":'f','тихий':'q'}[w]||'e';}
+var VCOL12={"сильний":'#70AD47',"добрий":'#8FBF6F',"рівний":'#C9A94A',"з тертям":'#D98F5A',"слабкий":'#C85A4A'};
+function vkey(w){return {"сильний":'s',"добрий":'g',"рівний":'e',"з тертям":'f',"слабкий":'q'}[w]||'e';}
 function NUM2(n){return {1:'старт',2:'союз',3:'голос',4:'фундамент',5:"зміни",6:"турбота",7:"тиша",8:"гроші",9:"підсумок"}[n];}
 function BODYMAP(el){return {'Дерево':['',"розтяжка й зелень; не накопичуй роздратування"],"Вогонь":['',"не перегрівайся й лягай раніше"],'Земля':['',"їж за режимом і не думай по колу"],"Метал":['',"дихай, гуляй, відпускай зайве"],'Вода':['',"тримай тепло й пий воду"]}[el];}
 function personalDayNum(P,key){   // A41 Д1: дата строящегося дня, а не выбранного на экране
@@ -3727,7 +3730,7 @@ function calBg12(){
 function dayTier12(){ var r=dayPick12(); return r&&r.tier?tierBadge(r.tier):''; }
 // К-3 (аудит математики 19.12): слово дня не спорит с темой дня движка. Тема «пауза/давление» — слово не выше
 // «хороший»; тема «действие/деньги» — не ниже «с трением». Число балла не меняется; меняется только слово и цвет.
-var _VORD=['тихий',"з тертям","рівний","добрий","сильний"];
+var _VORD=["слабкий","з тертям","рівний","добрий","сильний"];
 // Слепой обзор 19.12 (блокирующее 1): сильный день (≥ 70) не получает главной карточкой «паузу/давление»,
 // слабый (≤ 30) — «действие/деньги»: берётся следующая по весу карточка движка с другой темой (если есть).
 function pickMain12(r,sc){
@@ -5674,7 +5677,7 @@ renderToday=function(){
   var d=DATA[selKey]; if(!d) return;
   var isToday=selKey===todayKey;
   var label=isToday?(isSasha()?"приклад · карта засновника":esc(getActive().n)):"<span class=\"backtoday\" id=\"backtoday\">← повернутися на сьогодні</span>";
-  var quiet=d.v==='тихий'||d.v==="з тертям";
+  var quiet=d.v==="слабкий"||d.v==="з тертям";
   var html=''
    +'<div class="topbar"><span class="logo"><svg width="15" height="15" viewBox="0 0 24 24" style="vertical-align:-2px;margin-right:5px" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6.5"/><path d="M12 8.2v7.6M8.6 12h6.8" stroke-linecap="round"/></svg>ASTROGRAMM</span><span style="display:flex;gap:8px;align-items:center"><span class="sel">'+label+'</span><span class="menubtn" data-menu="1" role="button" aria-label="меню">☰</span></span></div>'
    +'<div class="date"><span>'+d.wd+' · <b>'+d.dt+"</b></span><span><span class=\"tap\" data-t=\"month\">місяць "+esc(decl(window.HZ_AN[ZHI.indexOf(String(d.mgz).slice(-1))]||'','g'))+'</span></span></div>'
@@ -6132,7 +6135,7 @@ if(agn()&&AGN.ready&&AGN.ready.then) AGN.ready.then(afterBridge,afterBridge);
    после первого кадра; (2) центр ленты ставит ResizeObserver после естественной раскладки кадра, без чтения offsetLeft в коде
    отрисовки (принудительная раскладка); (3) контекст года (365 баллов) до первого кадра берётся из сохранённого, сам расчёт —
    после первого кадра частями по месяцу; разошлось — сохраняем новый и перерисовываем. Тексты и расчёт не меняются. */
-var AG_BUILD='3eec10bf2117';                     // make_v12: хэш страницы — другая сборка = другой ключ сохранённого контекста
+var AG_BUILD='a186fa47eb23';                     // make_v12: хэш страницы — другая сборка = другой ключ сохранённого контекста
 var _aff=[], _affDone=false;
 function afterFirstFrame(fn){ if(_affDone){ setTimeout(fn,0); return; } _aff.push(fn); }
 W3.afterFirstFrame=afterFirstFrame;
@@ -7430,7 +7433,7 @@ whyHTML=function(d){
 // лента дней: легенда значков
 var _renderStrip15=renderStrip;
 renderStrip=function(){ var r=_renderStrip15.apply(this,arguments), slot=$('wslot');
-  if(slot&&!slot.querySelector('.w3legend')){ var l=document.createElement('div'); l.className='w3legend'; l.textContent=t(W15_T,'strip_legend',"◆ сильний · ◇ добрий · ○ рівний · · з тертям / тихий"); slot.appendChild(l); }
+  if(slot&&!slot.querySelector('.w3legend')){ var l=document.createElement('div'); l.className='w3legend'; l.textContent=t(W15_T,'strip_legend',"◆ сильний · ◇ добрий · ○ рівний · · з тертям / слабкий"); slot.appendChild(l); }
   return r; };
 
 /* ---- 21. круг 6 приёмки: час без противоречий, дежурный с оговоркой, «Завтра» — кнопка, пара «как тебя видит» ---- */
@@ -7520,7 +7523,7 @@ blockRu=function(html){
 var _yAvg={};
 function yearAvg(y){ var P=_chartOf(); if(!P) return null; var k=(P.dd||'')+'|'+y; if(k in _yAvg) return _yAvg[k];
   try{ var c=yearContext(P,y,function(yy,mm,dd){ return _scoreOnly(yy,mm,dd,P); }); return (_yAvg[k]=c&&c.avg); }catch(e){ return (_yAvg[k]=null); } }
-function verdictRel(sc,avg){ var dv=sc-avg; return dv>=18?"сильний":dv>=7?"добрий":dv>=-7?"рівний":dv>=-18?"з тертям":'тихий'; }
+function verdictRel(sc,avg){ var dv=sc-avg; return dv>=18?"сильний":dv>=7?"добрий":dv>=-7?"рівний":dv>=-18?"з тертям":"слабкий"; }
 window.emoOfDay=function(k,d){ var D=DATA[k], v=D&&D.v; if(!v){ var avg=yearAvg(+k.slice(0,4)); if(avg==null) return emoOf(d.sc); v=verdictRel(d.sc,avg); }   // то же слово, что в шапке дня (~1 мс на день)
   for(var i=0;i<VEMO.length;i++) if(VEMO[i][2]===v) return VEMO[i]; return emoOf(d.sc); };
 // «Сегодня у всех» и «Сегодня у вас двоих»: балл другого человека — тем же расчётом, что его собственное «Сегодня»
@@ -7600,10 +7603,10 @@ renderFamily=function(){ var r=_renderFamily25.apply(this,arguments), box=$('fam
   return r; };
 window.renderFamily=renderFamily;
 // календарь: у «тихого» дня в клетке не пишем тему действия — то же слово, что в ленте и «7 днях»
+// обзор 19.12 №4, №7: в клетке — число дня (то же, что в шапке и ленте), а не ярлык темы; тема — по нажатию на день
 var _calCell25=calCell12;
-calCell12=function(key,d){ var h=_calCell25(key,d), D=DATA[key];
-  if(D&&D.v==='тихий') h=h.replace(/<span class="th">[^<]*<\/span>/,'<span class="th">тихо</span>');
-  return h; };
+calCell12=function(key,d){ var h=_calCell25(key,d), tr=(h.match(/<span class="tr">[^<]*<\/span>/)||[''])[0];
+  return '<span class="an scn">'+d.sc+'</span>'+tr; };
 W3.cleanStrong=function(d,i){ return !sharpHour(d,i)&&!inVoc(selKey,i); };
 // ЕДИНЫЙ источник часов дня (аудит F-A С3): «Твои часы» (orb.js), «Окна силы» во «Влияниях» и панель «Часы» читают одну выборку.
 // clean — чистые сильные, voc — сильные внутри «Луны без курса», sharp — сильные, но резкие, stop — стоп-часы, past — сколько сильных уже прошло (только сегодня)
@@ -8140,8 +8143,8 @@ var ORB_SHORT={'5.6':"Витік сил",'4.10':"Керівництво",'3.2':"
   '1.1':"Особистість",'1.2':"Призначення",'1.7':"Відкладання",'4.6':'Дружба','2.4':"Близькість",'6.1':"Духовність",'5.4':"Публічність",'5.2':"Творчість",'1.9':"Самотність"};
 var ORB_EL_COL={wood:'#9EDC8A', fire:'#FF9F6B', earth:'#E6C77A', metal:'#D7D0E8', water:'#8FB8FF'};
 var ORB_EL_STEM={wood:'jia', fire:'bing', earth:'wu', metal:'geng', water:'ren'};
-var ORB_VCOL={"сильний":'#5FD69A',"добрий":'#9EDC8A',"рівний":'#F2D06B',"з тертям":'#FF9F6B','тихий':'#FF6F7D'};
-var ORB_VCAL={"сильний":'#5FD69A',"добрий":'#5FD69A',"рівний":'#F2D06B',"з тертям":'#FF6F7D','тихий':'#FF6F7D'};   // календарь — три цвета (README)
+var ORB_VCOL={"сильний":'#5FD69A',"добрий":'#9EDC8A',"рівний":'#F2D06B',"з тертям":'#FF9F6B',"слабкий":'#FF6F7D'};
+var ORB_VCAL={"сильний":'#5FD69A',"добрий":'#5FD69A',"рівний":'#F2D06B',"з тертям":'#FF6F7D',"слабкий":'#FF6F7D'};   // календарь — три цвета (README)
 try{ Object.keys(ORB_VCOL).forEach(function(k){ VCOL12[k]=ORB_VCOL[k]; }); }catch(e){}
 var ORB_WD=["нд",'пн','вт','ср','чт','пт','сб'], ORB_WDF=["неділя","понеділок","вівторок","середа","четвер","п’ятниця","субота"];
 var ORB_MON=["січня","лютого","березня","квітня","травня","червня","липня","серпня","вересня","жовтня","листопада","грудня"];
