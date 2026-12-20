@@ -1369,6 +1369,11 @@ html.ui3 #s-me.u3on .orbbar{padding-bottom:6px}
 .orbscale i{width:8px;height:8px;border-radius:50%;display:inline-block;opacity:.6}
 .orbscale span.on{color:#F5EBD3;font-weight:700}
 .orbscale span.on i{opacity:1;box-shadow:0 0 0 2px rgba(245,235,211,.35)}
+
+/* обзор кнопок 20.12: всё, что выглядит кнопкой, нажимается */
+.u3ds,.u3coll,.u3lvl,.u3deck .u3cd{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.u3lvl:active .u3hex,.u3ds:active,.u3coll:active{transform:scale(.96)}
+.u3deck .u3cd{pointer-events:auto}
 </style>
 </head><body>
 <div class="stars" id="st"></div>
@@ -6145,7 +6150,7 @@ if(agn()&&AGN.ready&&AGN.ready.then) AGN.ready.then(afterBridge,afterBridge);
    после первого кадра; (2) центр ленты ставит ResizeObserver после естественной раскладки кадра, без чтения offsetLeft в коде
    отрисовки (принудительная раскладка); (3) контекст года (365 баллов) до первого кадра берётся из сохранённого, сам расчёт —
    после первого кадра частями по месяцу; разошлось — сохраняем новый и перерисовываем. Тексты и расчёт не меняются. */
-var AG_BUILD='77b15f2de9e0';                     // make_v12: хэш страницы — другая сборка = другой ключ сохранённого контекста
+var AG_BUILD='e1bd5e4a86fa';                     // make_v12: хэш страницы — другая сборка = другой ключ сохранённого контекста
 var _aff=[], _affDone=false;
 function afterFirstFrame(fn){ if(_affDone){ setTimeout(fn,0); return; } _aff.push(fn); }
 W3.afterFirstFrame=afterFirstFrame;
@@ -9220,10 +9225,10 @@ function u3HTML(a){
     :(m.animal?'<img class="u3char sq" src="'+illoSrc('branch_'+m.animal)+'" alt="" decoding="async" onerror="this.remove()">':'');
   var nm=m.name||'', fs=nm.length>19?21:nm.length>16?24:nm.length>13?27:30;
   var h='<div class="u3" id="ui3-top">'
-    +'<div class="u3top"><div class="u3ds" aria-label="'+esc("Дні з картою цього тижня")+'">'+u3Week()+'</div><div class="u3coll"><span>колода</span><b>'+o.ids.length+'/'+all.length+'</b></div></div>'
+    +'<div class="u3top"><div class="u3ds" role="button" tabindex="0" data-term="'+esc("Вогник — день цього тижня, коли ти відкривав карту.")+'" aria-label="'+esc("Дні з картою цього тижня")+'">'+u3Week()+'</div><div class="u3coll" role="button" tabindex="0" data-term="'+esc("Колода — 46 сфер твоєї карти. Щодня відкривається одна нова: кнопка «Відкрий наступну карту» нижче.")+'"><span>колода</span><b>'+o.ids.length+'/'+all.length+'</b></div></div>'
     +'<div class="u3hero"><div class="u3rays" aria-hidden="true"></div><div class="u3ped" aria-hidden="true"></div>'+hero
-    +(Y?'<div class="u3lvl l"><div class="u3hex"><b>'+u3Num(Y.n,Y.nk)+"</b></div><small>особистий рік "+Y.Y+'</small></div>':'')
-    +(elw?'<div class="u3lvl r"><div class="u3hex"><b><svg viewBox="0 0 34 34" fill="none" stroke="#F7E2A0" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">'+(U3_ELIC[el]||'')+"</svg></b></div><small>стихія "+esc(elw.charAt(0).toUpperCase()+elw.slice(1))+'</small></div>':'')
+    +(Y?'<div class="u3lvl l" role="button" tabindex="0" data-term="'+esc("Номер року, місяця або дня в нумерології: тема періоду. Це тло, а не прогноз.")+'"><div class="u3hex"><b>'+u3Num(Y.n,Y.nk)+"</b></div><small>особистий рік "+Y.Y+'</small></div>':'')
+    +(elw?'<div class="u3lvl r" role="button" tabindex="0" data-term="'+esc("Стихія — елемент дня твого народження в бацзи, основа карти: як ти дієш і що тебе живить.")+'"><div class="u3hex"><b><svg viewBox="0 0 34 34" fill="none" stroke="#F7E2A0" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">'+(U3_ELIC[el]||'')+"</svg></b></div><small>стихія "+esc(elw.charAt(0).toUpperCase()+elw.slice(1))+'</small></div>':'')
     +'</div>'
     +(nm?'<div class="u3rib"><span class="u3rb"><h2 style="font-size:'+fs+'px">'+esc(nm)+'</h2></span></div>':'')
     +(dd&&dd.line?'<p class="u3line">'+esc(dd.line)+'</p>':'');
@@ -9252,7 +9257,8 @@ function u3DeckTap(){
 }
 W3.u3DeckTap=u3DeckTap;
 document.addEventListener('click',function(e){
-  var x=e.target&&e.target.closest&&e.target.closest('#s-me [data-u3deck]'); if(x){ u3DeckTap(); return; }
+  // обзор кнопок 20.12: карты колоды над кнопкой тоже открывают карту дня — то же, что кнопка
+  var x=e.target&&e.target.closest&&e.target.closest('#s-me [data-u3deck], #s-me .u3deck .u3cd'); if(x){ u3DeckTap(); return; }
   x=e.target&&e.target.closest&&e.target.closest('#s-me [data-u3today]'); if(x){ try{ selKey=todayKey; renderToday(); gotoScreen('today'); window.scrollTo(0,0); }catch(err){} }
 });
 /* UI 3: включён по умолчанию; ag_ui3='0' — прежний верх «Карты» */
