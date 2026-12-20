@@ -1433,6 +1433,23 @@ button.h4task{cursor:pointer}
 .h4sb{display:inline-block;font:300 56px var(--font-body);margin:10px 10px 0 0}
 html.ui4 #s-me .h4 button:active{transform:scale(.98)}
 .h4story{display:inline-flex;align-items:center;gap:8px}.h4play{width:0;height:0;border-left:9px solid #F6E2A3;border-top:6px solid transparent;border-bottom:6px solid transparent}
+
+/* full-screen story 20.12 */
+.h4ov{position:fixed;inset:0;z-index:9000;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 10px) 18px calc(env(safe-area-inset-bottom,0px) + 16px);background:radial-gradient(120% 70% at 50% 25%,#2A1A4E 0%,#100A1F 70%);color:#F2EEFA}
+.h4bars{display:flex;gap:5px}.h4bars i{flex:1;height:3px;border-radius:2px;background:rgba(242,238,250,.25)}.h4bars i.on{background:#F2EEFA}
+.h4ovtop{display:flex;align-items:center;justify-content:space-between;margin-top:6px}
+.h4ovtop small{font:700 12px var(--font-body);letter-spacing:.12em;text-transform:uppercase;color:#E6C77A}
+.h4x{width:44px;height:44px;border-radius:22px;border:1px solid rgba(242,238,250,.25);background:rgba(16,10,31,.6);color:#F2EEFA;font:400 28px/1 var(--font-body);cursor:pointer}
+.h4ovimg{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;margin:8px 0}
+.h4ovimg img{max-height:100%;max-width:92%;object-fit:contain;filter:drop-shadow(0 10px 40px rgba(230,199,122,.3))}
+.h4ovtx p{font:italic 500 clamp(22px,6.6vw,30px)/1.15 var(--font-display);margin:8px 0 0;text-wrap:pretty}
+.h4ovtx .h4sm{font:500 15px var(--font-body);color:#B7AECD;font-style:normal}
+.h4ovtx .h4sb{display:inline;font:300 64px var(--font-body);margin:0}.h4ovtx .h4sv{font:700 18px var(--font-body)}
+.h4nav{display:flex;gap:10px;margin-top:16px}
+.h4nav button{flex:1;min-height:48px;border-radius:24px;font:700 15px var(--font-body);cursor:pointer;border:1px solid rgba(230,199,122,.5);background:rgba(242,238,250,.06);color:#F2EEFA}
+.h4nav button[data-h4next]{background:linear-gradient(180deg,#F6E2A3,#D9B65E);color:#1B1030;border:0}
+.h4nav button:disabled{opacity:.35}
+.h4ovimg img{border-radius:28px}
 </style>
 </head><body>
 <div class="stars" id="st"></div>
@@ -6209,7 +6226,7 @@ if(agn()&&AGN.ready&&AGN.ready.then) AGN.ready.then(afterBridge,afterBridge);
    после первого кадра; (2) центр ленты ставит ResizeObserver после естественной раскладки кадра, без чтения offsetLeft в коде
    отрисовки (принудительная раскладка); (3) контекст года (365 баллов) до первого кадра берётся из сохранённого, сам расчёт —
    после первого кадра частями по месяцу; разошлось — сохраняем новый и перерисовываем. Тексты и расчёт не меняются. */
-var AG_BUILD='07d72fc492cb';                     // make_v12: хэш страницы — другая сборка = другой ключ сохранённого контекста
+var AG_BUILD='f90fb58b34e5';                     // make_v12: хэш страницы — другая сборка = другой ключ сохранённого контекста
 var _aff=[], _affDone=false;
 function afterFirstFrame(fn){ if(_affDone){ setTimeout(fn,0); return; } _aff.push(fn); }
 W3.afterFirstFrame=afterFirstFrame;
@@ -9352,7 +9369,7 @@ function h4QuestHTML(a){
     +'<button class="h4task'+(q.did?' done':'')+'" type="button" data-h4did="1" aria-pressed="'+(q.did?'true':'false')+'"><i aria-hidden="true">'+(q.did?'✓':'')+"</i><div>Зроби одну справу за порадою<span>"+(q.did?"відмічено":"постав галочку, коли зробиш")+'</span></div></button>';
   if(mark) h+="<div class=\"h4task done\"><i aria-hidden=\"true\">✓</i><div>Вечірня звірка<span>відмічено — дякуємо, це видно в журналі</span></div></div>";
   else h+='<div class="h4eve'+(eve?' open':'')+"\"><b>Ввечері: як пройшов день?</b><span>"+(eve?"один дотик — так ми бачимо, чи збігаються твої дні з картою":"відкриється о 21:00 · через 14 днів покажемо, наскільки твої дні збігаються з картою")+'</span>'
-    +'<div class="h4btns">'+[['-1',"гірше"],['0',"як обіцяли"],['1',"краще"]].map(function(b){ return '<button type="button"'+(eve?' data-h4rate="'+b[0]+'"':' disabled')+'>'+b[1]+'</button>'; }).join('')+'</div></div>';
+    +'<div class="h4btns">'+[['-1',"гірше"],['0',"як обіцяли"],['1',"краще"]].map(function(b){ return '<button type="button"'+(eve?' data-h4rate="'+b[0]+'"':' data-h4wait="1" aria-disabled="true"')+'>'+b[1]+'</button>'; }).join('')+'</div></div>';
   var got=o.last===todayKey, ready=n===3&&!got&&o.ids.length<all.length;
   h+='<button class="h4deck'+(ready?' ready':'')+'" type="button" data-h4deck="1"><span class="h4cards" aria-hidden="true"><i></i><i></i><i></i></span><span><b>'
     +(got?"Сферу дня відкрито":ready?"Забери нагороду: +1 сфера":"Нагорода: +1 сфера")+'</b><small>'+(got?"наступна — за завтрашній квест":"за всі 3 кроки квесту")+" · відкрито "+o.ids.length+" з "+all.length+'</small></span></button>';
@@ -9384,14 +9401,39 @@ function h4HTML(a){
 }
 function h4Refresh(){ var q=$('h4-quest'); if(q) q.innerHTML=h4QuestHTML(getActive()); }
 function h4Story(){
+  // full-screen story (Sasha 20.12: «попадаешь — и не выйти, картинок нет»): close ×, progress, tap left/right, Esc and system «back»
   var dd=u3Day(); if(!dd) return; var hrs=h4Hours(), dn=h4Dont(), m=orbMedal(getActive()), ck=null; try{ ck=m.animal&&m.seal?nmCharKey(m.animal,m.seal):null; }catch(e){}
-  var img=ck?'<img class="h4simg" src="'+HZ_ILL+'name/cut/'+ck+'.webp" alt="" decoding="async" onerror="this.remove()">':(dd.br?'<img class="h4simg" src="'+illoSrc(dd.br)+'" alt="" onerror="this.remove()">':'');
+  var heroSrc=ck?HZ_ILL+'name/cut/'+ck+'.webp':(dd.br?illoSrc(dd.br):'');
   var cards=[
-    ["Твій день", img+'<b class="h4sb">'+dd.sc+'</b><span style="color:'+dd.col+'">'+esc(dd.v)+'</span>'+(dd.line?'<p>'+esc(dd.line)+'</p>':'')],
-    ["Порада дня", '<p>'+esc(dd.act||dd.v)+'</p>'],
-    ["Твої години", '<p>'+(hrs.good.length?"Сильні: "+esc(hrs.good.join(', ')):"Чистих сильних годин сьогодні немає")+'</p>'+(hrs.bad.length?"<p>Обережніше: "+esc(hrs.bad.join(', '))+'</p>':'')],
-    ["Не варто", '<p>'+esc(dn||"перевантажувати себе понад міру")+"</p><p class=\"h4sm\">Ввечері відміть, як пройшов день: так видно, де розрахунок влучає.</p>"]];
-  orbSheetOpen('<div class="h4st">'+cards.map(function(c,i){ return '<section><small>'+(i+1)+' / 4 · '+c[0]+'</small>'+c[1]+'</section>'; }).join('')+'</div>', esc(m.name||"Мій день"));
+    {k:"Твій день", img:heroSrc, body:'<b class="h4sb">'+dd.sc+'</b> <span class="h4sv" style="color:'+dd.col+'">'+esc(dd.v)+'</span>'+(dd.line?'<p>'+esc(dd.line)+'</p>':'')},
+    {k:"Порада дня", img:dd.br?illoSrc(dd.br):heroSrc, body:'<p>'+esc(dd.act||dd.v)+'</p>'+(dd.an?'<p class="h4sm">День '+esc(dd.an)+'</p>':'')},
+    {k:"Твої години", img:illoSrc('planet_sun'), body:'<p>'+(hrs.good.length?"Сильні: "+esc(hrs.good.join(', ')):hrs.past?"Сильні години сьогодні вже минули":"Чистих сильних годин сьогодні немає")+'</p>'+(hrs.bad.length?"<p class=\"h4sm\">Обережніше: "+esc(hrs.bad.join(', '))+'</p>':'')},
+    {k:"Не варто", img:illoSrc('planet_saturn'), body:'<p>'+esc(dn||"перевантажувати себе понад міру")+"</p><p class=\"h4sm\">Ввечері відміть, як пройшов день: так видно, де розрахунок влучає.</p>"}];
+  var ov=document.createElement('div'); ov.id='h4ov'; ov.className='h4ov'; ov.setAttribute('role','dialog'); ov.setAttribute('aria-modal','true'); ov.setAttribute('aria-label',m.name||"Мій день");
+  var idx=0;
+  function draw(){ var c=cards[idx];
+    ov.innerHTML='<div class="h4bars">'+cards.map(function(_,i){ return '<i class="'+(i<=idx?'on':'')+'"></i>'; }).join('')+'</div>'
+      +'<div class="h4ovtop"><small>'+(idx+1)+' / 4 · '+c.k+"</small><button class=\"h4x\" type=\"button\" data-h4x=\"1\" aria-label=\"Закрити\">×</button></div>"
+      +(c.img?'<div class="h4ovimg"><img src="'+c.img+'" alt="" decoding="async" onerror="this.remove()"></div>':'')
+      +'<div class="h4ovtx">'+c.body+'</div>'
+      +'<div class="h4nav"><button type="button" data-h4prev="1"'+(idx?'':' disabled')+'>‹ Назад</button><button type="button" data-h4next="1">'+(idx<3?"Далі ›":'Готово')+'</button></div>';
+    polish(ov); }
+  function close(fromPop){ if(!ov.parentNode) return; ov.parentNode.removeChild(ov); document.documentElement.style.overflow=''; document.removeEventListener('keydown',key); window.removeEventListener('popstate',pop);
+    if(!fromPop){ try{ if(history.state&&history.state.h4ov) history.back(); }catch(e){} } }
+  function key(e){ if(e.key==='Escape') close(); else if(e.key==='ArrowRight'){ if(idx<3){idx++;draw();} } else if(e.key==='ArrowLeft'){ if(idx){idx--;draw();} } }
+  function pop(){ close(true); }
+  ov.addEventListener('click',function(e){
+    var t=e.target;
+    if(t.closest('[data-h4x]')) return close();
+    if(t.closest('[data-h4prev]')){ if(idx){idx--;draw();} return; }
+    if(t.closest('[data-h4next]')){ if(idx<3){idx++;draw();} else close(); return; }
+    var r=ov.getBoundingClientRect(); if(e.clientY<r.top+90) return;   // header area: only the × closes
+    if(e.clientX<r.left+r.width*0.3){ if(idx){idx--;draw();} } else { if(idx<3){idx++;draw();} else close(); }
+  });
+  draw(); document.body.appendChild(ov); document.documentElement.style.overflow='hidden';
+  document.addEventListener('keydown',key); try{ history.pushState({h4ov:1},''); window.addEventListener('popstate',pop); }catch(e){}
+  try{ var A=agn(); if(A&&A.events) A.events.log('story_open',{}); }catch(e){}
+  W3.h4StoryClose=function(){ close(); };
 }
 var _renderMeH4=renderMe;
 renderMe=function(){ var r=_renderMeH4.apply(this,arguments);
@@ -9406,6 +9448,7 @@ document.addEventListener('click',function(e){
     try{ rateDay(todayKey,v); }catch(err){ try{ var j=loadJournal(); j[todayKey]=v; saveJournal(j); }catch(_){} } h4Refresh(); return; }
   x=e.target.closest('#s-me [data-h4deck]'); if(x){ var o=u3Deck(), q2=h4Quest(), n=1+(q2.did?1:0)+(h4Mark()?1:0);
     if(o.last===todayKey||n===3){ u3DeckTap(); h4Refresh(); } else { try{ W3.toast("Сфера відкриється, коли будуть зроблені всі 3 кроки квесту"); }catch(_){} } return; }
+  x=e.target.closest('#s-me [data-h4wait]'); if(x){ try{ W3.toast("Звірка відкриється о 21:00 — увечері, коли день уже прожито"); }catch(_){} return; }
   x=e.target.closest('#s-me [data-h4story]'); if(x){ h4Story(); }
 });
 /* 1.1: new home on by default in this build; ag_ui4='0' brings back the ui3 top */
