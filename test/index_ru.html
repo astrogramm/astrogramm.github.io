@@ -6118,7 +6118,7 @@ if(agn()&&AGN.ready&&AGN.ready.then) AGN.ready.then(afterBridge,afterBridge);
    после первого кадра; (2) центр ленты ставит ResizeObserver после естественной раскладки кадра, без чтения offsetLeft в коде
    отрисовки (принудительная раскладка); (3) контекст года (365 баллов) до первого кадра берётся из сохранённого, сам расчёт —
    после первого кадра частями по месяцу; разошлось — сохраняем новый и перерисовываем. Тексты и расчёт не меняются. */
-var AG_BUILD='e1bd5e4a86fa';                     // make_v12: хэш страницы — другая сборка = другой ключ сохранённого контекста
+var AG_BUILD='6699d33618ed';                     // make_v12: хэш страницы — другая сборка = другой ключ сохранённого контекста
 var _aff=[], _affDone=false;
 function afterFirstFrame(fn){ if(_affDone){ setTimeout(fn,0); return; } _aff.push(fn); }
 W3.afterFirstFrame=afterFirstFrame;
@@ -9206,7 +9206,7 @@ function u3HTML(a){
       +'<div class="u3tiles"><button class="u3t day" type="button" data-u3today="1">'+(dd.br?'<img src="'+illoSrc(dd.br)+'" alt="" decoding="async" onerror="this.remove()">':'')
       +'<small>'+(dd.an?'День '+esc(dd.an):'Сегодня')+'</small><b class="n">'+dd.sc+'</b><span>'+esc(dd.v)+'</span></button>';
   } else h+='<div class="u3tiles">';
-  if(R&&R.py) h+='<button class="u3t yr" type="button" data-yropen="1"><small>Твой '+R.Y+'</small><b class="n">'+(R.n>9?R.n+'<small>/'+R.nk+'</small>':R.n)+'</b><span>личный год'+(R.ts?' · год '+esc(R.yname):'')+'</span></button>';
+  if(R&&R.py) h+='<button class="u3t yr" type="button" data-yropen="1"><small>Твой '+R.Y+'</small><b class="n">'+(R.n>9?R.n+'<small>/'+R.nk+'</small>':R.n)+'</b><span>личный год '+R.Y+(R.ts?' · год '+esc(R.yname):'')+'</span></button>';  // обзор кнопок 20.12: год подписан, чтобы «22» не спорило с «3 · 2026» в шестиугольнике
   h+='</div>'+u3DeckHTML(a,o,all)+'<div class="u3sec" aria-hidden="true"><i></i><span>✦</span><i></i></div></div>';
   return h;
 }
