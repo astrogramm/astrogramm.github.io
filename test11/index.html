@@ -1450,6 +1450,8 @@ html.ui4 #s-me .h4 button:active{transform:scale(.98)}
 .h4nav button[data-h4next]{background:linear-gradient(180deg,#F6E2A3,#D9B65E);color:#1B1030;border:0}
 .h4nav button:disabled{opacity:.35}
 .h4ovimg img{border-radius:28px}
+.h4acc{width:100%;margin-top:10px;display:flex;align-items:center;gap:12px;border-radius:16px;padding:12px 14px;min-height:56px;border:1px solid rgba(95,214,154,.45);background:rgba(95,214,154,.08);color:#F2EEFA;text-align:left;cursor:pointer}.h4acc b{font:300 30px var(--font-body);color:#5FD69A}.h4acc span{font:500 13px var(--font-body);color:#B7AECD}
+.h4acc0{margin-top:8px;font:500 13px var(--font-body);color:#B7AECD}
 </style>
 </head><body>
 <div class="stars" id="st"></div>
@@ -6226,7 +6228,7 @@ if(agn()&&AGN.ready&&AGN.ready.then) AGN.ready.then(afterBridge,afterBridge);
    после первого кадра; (2) центр ленты ставит ResizeObserver после естественной раскладки кадра, без чтения offsetLeft в коде
    отрисовки (принудительная раскладка); (3) контекст года (365 баллов) до первого кадра берётся из сохранённого, сам расчёт —
    после первого кадра частями по месяцу; разошлось — сохраняем новый и перерисовываем. Тексты и расчёт не меняются. */
-var AG_BUILD='f90fb58b34e5';                     // make_v12: хэш страницы — другая сборка = другой ключ сохранённого контекста
+var AG_BUILD='8fc2052e3281';                     // make_v12: хэш страницы — другая сборка = другой ключ сохранённого контекста
 var _aff=[], _affDone=false;
 function afterFirstFrame(fn){ if(_affDone){ setTimeout(fn,0); return; } _aff.push(fn); }
 W3.afterFirstFrame=afterFirstFrame;
@@ -9364,7 +9366,10 @@ var H4_SCALE=["слабкий","з тертям","рівний","добрий","
 function h4Chip(cls,lab,val,sub){ return '<div class="h4chip '+cls+'"><small>'+lab+'</small><b>'+val+(sub?' <em>'+sub+'</em>':'')+'</b></div>'; }
 function h4QuestHTML(a){
   var q=h4Quest(), mark=h4Mark(), eve=new Date().getHours()>=H4_EVE, n=1+(q.did?1:0)+(mark?1:0), all=u3AllIds(a), o=u3Deck(), dd=u3Day();
-  var h="<h2 class=\"h4h\">Квест дня <span>· зроблено "+n+" із 3</span></h2>"
+  var st=null, jn=0; try{ st=journalStats(); jn=Object.keys(loadJournal()).filter(function(k){ return DATA[k]; }).length; }catch(e){}
+  var acc=st&&st.n>=14?'<button class="h4acc" type="button" data-h4acc="1"><b>'+st.pct+"%</b><span>твоя точність: так часто день збігся з картою · відмічено днів: "+st.n+'</span></button>'
+    :(jn?"<div class=\"h4acc0\">Звірено днів: "+jn+" із 14 — потім покажемо твою точність</div>":'');
+  var h="<h2 class=\"h4h\">Квест дня <span>· зроблено "+n+" із 3</span></h2>"+acc
     +"<div class=\"h4task done\"><i aria-hidden=\"true\">✓</i><div>День відкрито<span>зараховано автоматично</span></div></div>"
     +'<button class="h4task'+(q.did?' done':'')+'" type="button" data-h4did="1" aria-pressed="'+(q.did?'true':'false')+'"><i aria-hidden="true">'+(q.did?'✓':'')+"</i><div>Зроби одну справу за порадою<span>"+(q.did?"відмічено":"постав галочку, коли зробиш")+'</span></div></button>';
   if(mark) h+="<div class=\"h4task done\"><i aria-hidden=\"true\">✓</i><div>Вечірня звірка<span>відмічено — дякуємо, це видно в журналі</span></div></div>";
@@ -9448,6 +9453,7 @@ document.addEventListener('click',function(e){
     try{ rateDay(todayKey,v); }catch(err){ try{ var j=loadJournal(); j[todayKey]=v; saveJournal(j); }catch(_){} } h4Refresh(); return; }
   x=e.target.closest('#s-me [data-h4deck]'); if(x){ var o=u3Deck(), q2=h4Quest(), n=1+(q2.did?1:0)+(h4Mark()?1:0);
     if(o.last===todayKey||n===3){ u3DeckTap(); h4Refresh(); } else { try{ W3.toast("Сфера відкриється, коли будуть зроблені всі 3 кроки квесту"); }catch(_){} } return; }
+  x=e.target.closest('#s-me [data-h4acc]'); if(x){ try{ W3.toast("Збіг — коли твоя вечірня оцінка збіглася з прогнозом дня. Це перевірка, а не віра: чим більше днів, тим чесніша цифра."); }catch(_){} return; }
   x=e.target.closest('#s-me [data-h4wait]'); if(x){ try{ W3.toast("Звірка відкриється о 21:00 — увечері, коли день уже прожито"); }catch(_){} return; }
   x=e.target.closest('#s-me [data-h4story]'); if(x){ h4Story(); }
 });
