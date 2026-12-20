@@ -1362,6 +1362,13 @@ html.ui3 #s-me.u3on .orbbar{padding-bottom:6px}
 
 /* обзор 19.12 №18: строка даты с заглавной («Четверг, 24 декабря») — в обоих языках */
 #orb-date::first-letter{text-transform:uppercase}
+
+/* обзор 19.12 №6: шкала-легенда под числом дня */
+.orbscale{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 10px;margin:8px auto 0;max-width:340px;font:500 12px/1.2 var(--font-body);color:rgba(240,230,210,.55)}
+.orbscale span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.orbscale i{width:8px;height:8px;border-radius:50%;display:inline-block;opacity:.6}
+.orbscale span.on{color:#F5EBD3;font-weight:700}
+.orbscale span.on i{opacity:1;box-shadow:0 0 0 2px rgba(245,235,211,.35)}
 </style>
 </head><body>
 <div class="stars" id="st"></div>
@@ -6106,7 +6113,7 @@ if(agn()&&AGN.ready&&AGN.ready.then) AGN.ready.then(afterBridge,afterBridge);
    после первого кадра; (2) центр ленты ставит ResizeObserver после естественной раскладки кадра, без чтения offsetLeft в коде
    отрисовки (принудительная раскладка); (3) контекст года (365 баллов) до первого кадра берётся из сохранённого, сам расчёт —
    после первого кадра частями по месяцу; разошлось — сохраняем новый и перерисовываем. Тексты и расчёт не меняются. */
-var AG_BUILD='10e240ef9c1a';                     // make_v12: хэш страницы — другая сборка = другой ключ сохранённого контекста
+var AG_BUILD='77b15f2de9e0';                     // make_v12: хэш страницы — другая сборка = другой ключ сохранённого контекста
 var _aff=[], _affDone=false;
 function afterFirstFrame(fn){ if(_affDone){ setTimeout(fn,0); return; } _aff.push(fn); }
 W3.afterFirstFrame=afterFirstFrame;
@@ -8526,6 +8533,9 @@ renderToday=function(){
     +'<div class="orbdate" id="orb-date">'+(isT?'Сегодня, ':'')+ORB_WDF[dt.getDay()]+', '+dt.getDate()+' '+ORB_MON[dt.getMonth()]+(brI>=0?' · день '+ORB_ANG[brI]:'')+'<span id="orb-mslot"></span></div></div>';
   box.insertAdjacentHTML('afterbegin',bar+orbStripHTML()+hero);
   var dv=$('orb-dv'), sc12=box.querySelector('.score12'); if(sc12) dv.appendChild(sc12);
+  // обзор 19.12 №6: шкала из тех же 5 цветов, что у ленты и месяца; слово дня выделено
+  var ORB_SCALE=['слабый','с трением','ровный','хороший','сильный'];
+  dv.insertAdjacentHTML('beforeend','<div class="orbscale" aria-hidden="true">'+ORB_SCALE.map(function(w){ return '<span class="'+(w===v?'on':'')+'"><i style="background:'+ORB_VCOL[w]+'"></i>'+w+'</span>'; }).join('')+'</div>');
   if(month){ var ms=$('orb-mslot'); ms.appendChild(document.createTextNode(' · ')); ms.appendChild(month); }
   var nm=box.querySelector('.t12top>div:first-child'); if(nm){ nm.className='orbdname'; $('orb-date').insertAdjacentElement('afterend',nm); }   // образ дня и стихия словами — под датой
   var dd=box.querySelector('.dd'); if(dd) dd.insertAdjacentHTML('afterend',orbHours(d)); else { var nx=box.querySelector('.w3next'); if(nx) nx.insertAdjacentHTML('beforebegin',orbHours(d)); }
