@@ -1359,6 +1359,9 @@ html.ui3 #s-me.u3on .orbbar{padding-bottom:6px}
 
 /* обзор 19.12 №7: число дня в клетке месяца, читаемо */
 #grid .gc .an.scn{font-size:13px;font-weight:600;letter-spacing:0;opacity:1}
+
+/* обзор 19.12 №18: строка даты с заглавной («Четверг, 24 декабря») — в обоих языках */
+#orb-date::first-letter{text-transform:uppercase}
 </style>
 </head><body>
 <div class="stars" id="st"></div>
@@ -6135,7 +6138,7 @@ if(agn()&&AGN.ready&&AGN.ready.then) AGN.ready.then(afterBridge,afterBridge);
    после первого кадра; (2) центр ленты ставит ResizeObserver после естественной раскладки кадра, без чтения offsetLeft в коде
    отрисовки (принудительная раскладка); (3) контекст года (365 баллов) до первого кадра берётся из сохранённого, сам расчёт —
    после первого кадра частями по месяцу; разошлось — сохраняем новый и перерисовываем. Тексты и расчёт не меняются. */
-var AG_BUILD='eff234918c6a';                     // make_v12: хэш страницы — другая сборка = другой ключ сохранённого контекста
+var AG_BUILD='10e240ef9c1a';                     // make_v12: хэш страницы — другая сборка = другой ключ сохранённого контекста
 var _aff=[], _affDone=false;
 function afterFirstFrame(fn){ if(_affDone){ setTimeout(fn,0); return; } _aff.push(fn); }
 W3.afterFirstFrame=afterFirstFrame;
@@ -9216,7 +9219,7 @@ function u3HTML(a){
     +(dd&&dd.line?'<p class="u3line">'+esc(dd.line)+'</p>':'');
   if(dd){
     h+='<button class="u3quest" type="button" data-u3today="1" style="--dc:'+dd.col+'">'+(dd.br?'<span class="u3qi">'+illo(dd.br,58)+'</span>':'')
-      +"<span class=\"u3qt\"><small>Виклик дня</small><b>"+esc(dd.act||dd.v)+'</b></span><span class="u3sc"><b>'+dd.sc+'</b><small>'+esc(dd.v)+'</small></span></button>'
+      +"<span class=\"u3qt\"><small>Порада дня</small><b>"+esc(dd.act||dd.v)+'</b></span></button>'  // обзор 19.12 №13: совет, не «вызов»; балл — только в плитке ниже
       +'<div class="u3tiles"><button class="u3t day" type="button" data-u3today="1">'+(dd.br?'<img src="'+illoSrc(dd.br)+'" alt="" decoding="async" onerror="this.remove()">':'')
       +'<small>'+(dd.an?'День '+esc(dd.an):"Сьогодні")+'</small><b class="n">'+dd.sc+'</b><span>'+esc(dd.v)+'</span></button>';
   } else h+='<div class="u3tiles">';
