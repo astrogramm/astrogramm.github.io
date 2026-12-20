@@ -1,0 +1,14 @@
+{
+ "rcIosKey": "",
+ "supabaseUrl": "",
+ "supabaseAnonKey": "",
+ "legal": {
+  "terms": "https://astrogramm.github.io/uk/terms.html",
+  "privacy": "https://astrogramm.github.io/uk/privacy.html",
+  "support": "https://astrogramm.github.io/uk/support.html"
+ },
+ "etaDays": 7,
+ "storeBuild": false,
+ "iap": false,
+ "synth": true
+}
