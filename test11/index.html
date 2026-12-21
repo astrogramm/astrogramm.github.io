@@ -1515,6 +1515,12 @@ html.ui4:not(.h4now) #s-me > .h4{display:none!important}
 .h4 .h4nm .h4who em{font-style:italic;font-weight:500;color:#E6C77A}
 .h4 .h4nm span{display:block}
 #s-me .orblead .orbmotto{font-style:italic;color:#E6C77A}
+#s-today.h4calT .dd,#s-today.h4calT .orbhrs{display:none}
+#s-today .h4tolink{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:calc(100% - 32px);margin:12px 16px;padding:14px 16px;border-radius:16px;border:1px solid rgba(230,199,122,.35);background:rgba(230,199,122,.08);color:#F6F1E6;text-align:left;font:inherit}
+#s-today .h4tolink b{font-weight:600;font-size:15px}
+#s-today .h4tolink span{font-size:13px;color:#E6C77A}
+.h4 .h4adv .h4dont{font-size:13px;line-height:1.35;color:rgba(246,241,230,.72);margin:4px 0 0}
+.h4 .h4adv .h4dont b{color:#E8A08A;font-weight:600}
 </style>
 </head><body>
 <div class="stars" id="st"></div>
@@ -6291,7 +6297,7 @@ if(agn()&&AGN.ready&&AGN.ready.then) AGN.ready.then(afterBridge,afterBridge);
    после первого кадра; (2) центр ленты ставит ResizeObserver после естественной раскладки кадра, без чтения offsetLeft в коде
    отрисовки (принудительная раскладка); (3) контекст года (365 баллов) до первого кадра берётся из сохранённого, сам расчёт —
    после первого кадра частями по месяцу; разошлось — сохраняем новый и перерисовываем. Тексты и расчёт не меняются. */
-var AG_BUILD='9d627e92021f';                     // make_v12: хэш страницы — другая сборка = другой ключ сохранённого контекста
+var AG_BUILD='54e05a71f943';                     // make_v12: хэш страницы — другая сборка = другой ключ сохранённого контекста
 var _aff=[], _affDone=false;
 function afterFirstFrame(fn){ if(_affDone){ setTimeout(fn,0); return; } _aff.push(fn); }
 W3.afterFirstFrame=afterFirstFrame;
@@ -9523,7 +9529,7 @@ function h4HTML(a){
     var sc=dd.sc, hrs=h4Hours(), x=DATA[shiftKey(todayKey,1)];
     h+='<div class="h4day"><div class="h4sc"><button class="h4ring" type="button" data-u3today="1" aria-label="'+esc("Оцінка дня "+sc+" зі 100, "+dd.v)+'">'+h4Ring(sc,dd.col,42,6)+'<span><b>'+sc+'</b><small style="color:'+dd.col+'">'+esc(dd.v)+'</small></span></button>'
       +'<div class="h4scale" aria-hidden="true">'+H4_SCALE.map(function(w){ return '<i style="background:'+ORB_VCOL[w]+'"'+(w===dd.v?' class="on"':'')+'></i>'; }).join('')+'</div></div>'
-      +'<div class="h4adv"><div class="h4k">'+(dd.an?'День '+esc(dd.an)+' · ':'')+"порада</div><p>"+esc(dd.act||dd.line||dd.v)+"</p><button class=\"h4why\" type=\"button\" data-u3today=\"1\">чому так ›</button></div></div>"
+      +'<div class="h4adv"><div class="h4k">'+(dd.an?'День '+esc(dd.an)+' · ':'')+"порада</div><p>"+esc(dd.act||dd.line||dd.v)+'</p>'+(function(){ var dn=''; try{ dn=h4Dont(); }catch(e){} return dn?"<p class=\"h4dont\"><b>не варто:</b> "+esc(dn)+'</p>':''; })()+"<button class=\"h4why\" type=\"button\" data-u3today=\"1\">чому так ›</button></div></div>"
       +'<div class="h4chips">'+h4Chip('g',"Сильні години",hrs.good.length?esc(hrs.good[0]):(hrs.past?"минули":"немає"),'')
       +h4Chip('r',"Обережніше",hrs.bad.length?esc(hrs.bad[0]):"немає",'')
       +(x?h4Chip('','Завтра',x.sc,'<i style="color:'+(ORB_VCOL[x.v]||'#F2D06B')+'">'+esc(x.v)+'</i>'):'')+'</div>';
@@ -9835,6 +9841,18 @@ orbMedal=function(a){ var m=_orbMedalM.apply(this,arguments);
       b.insertAdjacentHTML('afterend','<em class="nmmotto">'+esc(n.motto)+'</em>'); });
     mo.observe(R,{childList:true}); }
   setTimeout(hook,200); document.addEventListener('input',function(e){ if(e.target&&e.target.id==='ob-date') hook(); },true); })();
+// «Календарь» на сегодняшнем дне не повторяет «Сегодня» (сверка раскладки 21.12, Саша «делай всё»):
+// «Делай / Не стоит» и «Твои часы» на сегодня живут на вкладке «Сегодня»; в календаре вместо них — одна ссылка туда.
+// Другие дни календаря — без изменений: там это единственное место, где их видно.
+var _h4rtCal=renderToday;
+renderToday=function(){ var r=_h4rtCal.apply(this,arguments);
+  try{ var box=$('s-today'); if(box){ var isT=(typeof selKey==='undefined'||selKey===todayKey), old=box.querySelector('.h4tolink');
+      if(old) old.remove(); box.classList.toggle('h4calT',!!isT);
+      var hr=box.querySelector('.orbhrs'), dd=box.querySelector('.dd'), at=dd||hr;
+      if(isT&&at) at.insertAdjacentHTML('beforebegin',"<button type=\"button\" class=\"h4tolink\" data-h4tonow=\"1\"><b>Порада, «не варто» і години на сьогодні</b><span>на вкладці «Сьогодні» →</span></button>"); } }catch(e){}
+  return r; };
+document.addEventListener('click',function(e){ var b=e.target.closest&&e.target.closest('[data-h4tonow]'); if(!b) return;
+  var t=document.querySelector('.orbtab[data-orbtab="now"]'); if(t) t.click(); },true);
 
 /* ---------------------------------------------------------------- 16. старт */
 // каталог городов движка — рядом со страницей (geo/cities.json); без него — запасной список 32 городов
