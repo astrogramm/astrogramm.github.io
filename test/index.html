@@ -6171,7 +6171,7 @@ if(agn()&&AGN.ready&&AGN.ready.then) AGN.ready.then(afterBridge,afterBridge);
    после первого кадра; (2) центр ленты ставит ResizeObserver после естественной раскладки кадра, без чтения offsetLeft в коде
    отрисовки (принудительная раскладка); (3) контекст года (365 баллов) до первого кадра берётся из сохранённого, сам расчёт —
    после первого кадра частями по месяцу; разошлось — сохраняем новый и перерисовываем. Тексты и расчёт не меняются. */
-var AG_BUILD='c7d8da6a52bb';                     // make_v12: хэш страницы — другая сборка = другой ключ сохранённого контекста
+var AG_BUILD='912084198fac';                     // make_v12: хэш страницы — другая сборка = другой ключ сохранённого контекста
 var _aff=[], _affDone=false;
 function afterFirstFrame(fn){ if(_affDone){ setTimeout(fn,0); return; } _aff.push(fn); }
 W3.afterFirstFrame=afterFirstFrame;
@@ -9144,7 +9144,7 @@ function yrSheetHTML(a){
     +'<div class="ppath orbpath"><section class="pstep open"><div class="psb">';
   if(R.py){ var pt=String(R.py[0]).replace(/^Особистий рік\s*\d+/, "Особистий рік "+(R.n>9?R.n+' ('+R.nk+')':R.n)), ps=yrSplit(R.py[1]);
     h+=pathCard('yr-py',{head:pt, what:"Нумерологія: день і місяць народження додаються до року — так виходить тема року.",
-      mine:esc("У "+R.Y+" році в тебе особистий рік "+(R.n>9?R.n+" — він читається як "+R.nk:R.n)+'.'), scene:ps.scene, todo:ps.todo, from:"Нумерологія, особистий рік", tier:1}); }
+      mine:esc("У "+R.Y+" році в тебе особистий рік "+(R.n>9?R.n+" — майстер-число: у нумерології його не скорочують, тема та сама, що в "+R.nk+", тільки сильніша":R.n)+'.'), scene:ps.scene, todo:ps.todo, from:"Нумерологія, особистий рік", tier:1}); }
   if(R.ts){ var tt=String(R.ts[0]).replace(/^太岁\s*\d{4}\s*·\s*/,''), ts=yrSplit(R.ts[1]), tp=tt.indexOf(': ');
     h+=pathCard('yr-ts',{head:"Рік "+R.yname+" і твій "+(tp>0?tt.slice(0,tp)+': '+tt.slice(tp+2):tt), what:"Китайський календар: тварина року народження поруч із твариною нового року.",
       mine:esc("Рік "+R.yname+" іде з "+(R.Y===2027?"4 лютого 2027":"початку лютого "+R.Y)+" до початку лютого "+(R.Y+1)+". Твоя тварина за роком народження — "+R.anN+'.'),
@@ -9216,7 +9216,7 @@ function awSheetHTML(){
     +'<div class="ppath orbpath"><section class="pstep open"><div class="psb">';
   if(R.py){ var pt=String(R.py[0]).replace(/^Особистий рік\s*\d+/, "Особистий рік "+(R.n>9?R.n+' ('+R.nk+')':R.n)), ps=yrSplit(R.py[1]);
     h+=pathCard('aw-py',{head:pt, what:"Нумерологія: день і місяць народження додаються до року — так виходить тема року.",
-      mine:esc("З 1 січня "+R.Y+" у тебе новий особистий рік "+(R.n>9?R.n+" — він читається як "+R.nk:R.n)+'.'), scene:ps.scene, todo:ps.todo, from:"Нумерологія, особистий рік", tier:1}); }
+      mine:esc("З 1 січня "+R.Y+" у тебе новий особистий рік "+(R.n>9?R.n+" — майстер-число: у нумерології його не скорочують, тема та сама, що в "+R.nk+", тільки сильніша":R.n)+'.'), scene:ps.scene, todo:ps.todo, from:"Нумерологія, особистий рік", tier:1}); }
   if(R.ts){ var tt=String(R.ts[0]).replace(/^太岁\s*\d{4}\s*·\s*/,''), ts=yrSplit(R.ts[1]), tp=tt.indexOf(': ');
     h+=pathCard('aw-ts',{head:"Рік "+R.yname+" і твій "+(tp>0?tt.slice(0,tp)+': '+tt.slice(tp+2):tt), what:"Китайський календар: рік починається на початку лютого; тварина року народження зустрічається з твариною нового року.",
       mine:esc("З початку лютого "+R.Y+" триває рік "+R.yname+'.'), scene:ts.scene, todo:ts.todo, from:"Бацзи, рік народження і рік "+R.Y, tier:1}); }
