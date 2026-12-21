@@ -1477,6 +1477,8 @@ html.ui4 #s-me .h4 button:active{transform:scale(.98)}
 html.ui4.h4now #s-me > #orb-stage, html.ui4.h4now #s-me > .orbsday, html.ui4.h4now #s-me > .orbunder{display:none!important}
 html.ui4:not(.h4now) #s-me > .h4{display:none!important}
 .orbtabs.h4tabs .orbtab{min-width:0}
+/* 1.1: «Поделиться днём» на последней карточке сторис */
+.h4ov .h4share{display:block;margin:18px auto 0;min-height:48px;padding:0 26px;border-radius:24px;border:0;background:linear-gradient(180deg,#f1d98f,#d9b45c);color:#1a1230;font:600 16px/48px Onest,system-ui,sans-serif}
 </style>
 </head><body>
 <div class="stars" id="st"></div>
@@ -6253,7 +6255,7 @@ if(agn()&&AGN.ready&&AGN.ready.then) AGN.ready.then(afterBridge,afterBridge);
    после первого кадра; (2) центр ленты ставит ResizeObserver после естественной раскладки кадра, без чтения offsetLeft в коде
    отрисовки (принудительная раскладка); (3) контекст года (365 баллов) до первого кадра берётся из сохранённого, сам расчёт —
    после первого кадра частями по месяцу; разошлось — сохраняем новый и перерисовываем. Тексты и расчёт не меняются. */
-var AG_BUILD='3db3ed9eb51a';                     // make_v12: хэш страницы — другая сборка = другой ключ сохранённого контекста
+var AG_BUILD='3f8a006492ab';                     // make_v12: хэш страницы — другая сборка = другой ключ сохранённого контекста
 var _aff=[], _affDone=false;
 function afterFirstFrame(fn){ if(_affDone){ setTimeout(fn,0); return; } _aff.push(fn); }
 W3.afterFirstFrame=afterFirstFrame;
@@ -9433,7 +9435,8 @@ function h4On(){ return document.documentElement.classList.contains('ui4'); }
 function h4Quest(){ var q=null; try{ q=JSON.parse(ST_get('ag_quest')||'null'); }catch(e){} return q&&q.d===todayKey?q:{d:todayKey,did:0}; }
 function h4QuestSave(q){ try{ ST_set('ag_quest',JSON.stringify(q)); }catch(e){} }
 function h4Mark(){ var j={}; try{ j=loadJournal(); }catch(e){} return j[todayKey]||0; }
-function h4Pred(sc){ return sc>=62?4:sc<=40?2:3; }   // same thresholds as journalStats: «як обіцяли» counts as a hit
+function h4Pred(sc){ return sc>=62?4:sc<=40?2:3; }
+W3.h4Pred=h4Pred;   // same thresholds as journalStats: «як обіцяли» counts as a hit
 function h4Hours(){
   var d=DATA[todayKey], k0=selKey, p=null; try{ selKey=todayKey; p=W3.hoursPlan(d); }catch(e){} selKey=k0;
   var good=p?p.clean.map(function(i){ return HB_TIME[i]; }):[], bad=p?p.stop.map(function(i){ return HB_TIME[i]; }):[];
@@ -9494,6 +9497,12 @@ function h4Story(){
     {k:"Порада дня", img:dd.br?illoSrc(dd.br):heroSrc, body:'<p>'+esc(dd.act||dd.v)+'</p>'+(dd.an?'<p class="h4sm">День '+esc(dd.an)+'</p>':'')},
     {k:"Твої години", img:illoSrc('planet_sun'), body:'<p>'+(hrs.good.length?"Сильні: "+esc(hrs.good.join(', ')):hrs.past?"Сильні години сьогодні вже минули":"Чистих сильних годин сьогодні немає")+'</p>'+(hrs.bad.length?"<p class=\"h4sm\">Обережніше: "+esc(hrs.bad.join(', '))+'</p>':'')},
     {k:"Не варто", img:illoSrc('planet_saturn'), body:'<p>'+esc(dn||"перевантажувати себе понад міру")+"</p><p class=\"h4sm\">Ввечері відміть, як пройшов день: так видно, де розрахунок влучає.</p>"}];
+  // 1.1: «Поделиться днём» на последней карточке — картинка 4:5 для сторис (как «Поделиться своим 2027»), рост через друзей
+  var shImg=null; try{ if(heroSrc){ shImg=new Image(); shImg.src=heroSrc; } }catch(e){}
+  function h4Share(){ if(!W3.shareCard) return; var l=[]; if(dd.act||dd.v) l.push(String(dd.act||dd.v)); if(hrs.good.length) l.push("Сильні години: "+hrs.good.join(', '));
+    try{ var A=agn(); if(A&&A.events) A.events.log('story_share',{}); }catch(e){}
+    W3.shareCard({cap:"Мій день за картою", big:dd.sc, bigSub:String(dd.v||"бал дня"), title:m.name||"Мій день", lines:l, img:shImg, text:"Мій день за картою — "+dd.sc+". Порахуй свій — Astrogramm"}); }
+  W3.h4Share=h4Share;
   var ov=document.createElement('div'); ov.id='h4ov'; ov.className='h4ov'; ov.setAttribute('role','dialog'); ov.setAttribute('aria-modal','true'); ov.setAttribute('aria-label',m.name||"Мій день");
   var idx=0;
   function draw(){ var c=cards[idx];
@@ -9501,6 +9510,7 @@ function h4Story(){
       +'<div class="h4ovtop"><small>'+(idx+1)+' / 4 · '+c.k+"</small><button class=\"h4x\" type=\"button\" data-h4x=\"1\" aria-label=\"Закрити\">×</button></div>"
       +(c.img?'<div class="h4ovimg"><img src="'+c.img+'" alt="" decoding="async" onerror="this.remove()"></div>':'')
       +'<div class="h4ovtx">'+c.body+'</div>'
+      +(idx===3?"<button class=\"h4share\" type=\"button\" data-h4share=\"1\">Поділитися днем</button>":'')
       +'<div class="h4nav"><button type="button" data-h4prev="1"'+(idx?'':' disabled')+'>‹ Назад</button><button type="button" data-h4next="1">'+(idx<3?"Далі ›":'Готово')+'</button></div>';
     polish(ov); }
   function close(fromPop){ if(!ov.parentNode) return; ov.parentNode.removeChild(ov); document.documentElement.style.overflow=''; document.removeEventListener('keydown',key); window.removeEventListener('popstate',pop);
@@ -9510,6 +9520,7 @@ function h4Story(){
   ov.addEventListener('click',function(e){
     var t=e.target;
     if(t.closest('[data-h4x]')) return close();
+    if(t.closest('[data-h4share]')) return h4Share();
     if(t.closest('[data-h4prev]')){ if(idx){idx--;draw();} return; }
     if(t.closest('[data-h4next]')){ if(idx<3){idx++;draw();} else close(); return; }
     var r=ov.getBoundingClientRect(); if(e.clientY<r.top+90) return;   // header area: only the × closes
