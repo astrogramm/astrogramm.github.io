@@ -1479,6 +1479,35 @@ html.ui4:not(.h4now) #s-me > .h4{display:none!important}
 .orbtabs.h4tabs .orbtab{min-width:0}
 /* 1.1: «Поделиться днём» на последней карточке сторис */
 .h4ov .h4share{display:block;margin:18px auto 0;min-height:48px;padding:0 26px;border-radius:24px;border:0;background:linear-gradient(180deg,#f1d98f,#d9b45c);color:#1a1230;font:600 16px/48px Onest,system-ui,sans-serif}
+/* ==== 1.1: приглашение и экран пары ==== */
+.invbtn{display:flex;align-items:center;gap:14px;width:100%;margin:14px 0 6px;padding:14px 16px;min-height:64px;border-radius:20px;border:1px solid rgba(230,199,122,.55);background:linear-gradient(135deg,rgba(230,199,122,.16),rgba(124,92,214,.18));color:#F6F1E6;text-align:left}
+.invbtn .invic{flex:0 0 40px;height:40px;border-radius:50%;display:grid;place-items:center;background:#E6C77A;color:#1a1230;font-size:20px}
+.invbtn b{display:block;font-size:17px}.invbtn small{display:block;font-size:13px;color:#C9C1DE;margin-top:2px}
+.invask{position:fixed;inset:0;z-index:2147483000;background:rgba(8,5,20,.72);display:flex;align-items:flex-end;justify-content:center;padding:16px}
+.invbox{width:100%;max-width:420px;background:#1b1338;border:1px solid rgba(230,199,122,.4);border-radius:24px;padding:22px 20px;color:#F6F1E6}
+.invbox b{font-size:20px}.invbox p{margin:10px 0 0;font-size:15px;line-height:1.45;color:#E2DCF0}.invbox .invsm{font-size:13px;color:#A9A0C8}
+.invbtns{display:flex;gap:10px;margin-top:18px}.invbtns button{flex:1;min-height:48px;border-radius:24px;font-size:15px;font-weight:600}
+.invno{background:transparent;border:1px solid rgba(255,255,255,.25);color:#E2DCF0}.invyes{border:0;background:linear-gradient(180deg,#f1d98f,#d9b45c);color:#1a1230}
+.invban{margin:0 0 14px;padding:14px 16px;border-radius:18px;background:linear-gradient(135deg,rgba(230,199,122,.18),rgba(124,92,214,.2));border:1px solid rgba(230,199,122,.5);color:#F6F1E6}
+.invban b{display:block;font-size:16px}.invban span{display:block;font-size:13px;color:#C9C1DE;margin-top:3px}
+.prhero{margin:6px 0 18px}
+.prstage{position:relative;display:grid;grid-template-columns:1fr 54px 1fr;align-items:end;min-height:230px;padding-top:10px}
+.prglow{position:absolute;left:50%;top:40%;width:280px;height:280px;transform:translate(-50%,-50%);background:radial-gradient(circle,rgba(230,199,122,.28),rgba(124,92,214,0) 68%);pointer-events:none}
+.prp{position:relative;margin:0;text-align:center}
+.prp img{display:block;width:100%;max-width:170px;height:190px;object-fit:contain;margin:0 auto;filter:drop-shadow(0 10px 18px rgba(0,0,0,.45))}
+.prb img{transform:scaleX(-1)}
+.prp figcaption b{display:block;font:600 18px/1.2 'Cormorant Garamond',Georgia,serif;color:#F6F1E6;margin-top:6px}
+.prp figcaption small{display:block;font-size:12px;color:#C9A961;margin-top:2px;min-height:15px}
+.prlink{display:flex;align-items:center;justify-content:center;align-self:center;margin-bottom:40px}
+.prlink i{flex:1;height:1px;background:linear-gradient(90deg,rgba(230,199,122,0),#E6C77A)}.prlink i:last-child{background:linear-gradient(90deg,#E6C77A,rgba(230,199,122,0))}
+.prlink span{color:#E6C77A;font-size:18px;margin:0 2px}
+.prbonds{margin-top:16px}.prcap{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#C9A961;margin-bottom:8px}
+.prbond{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;margin-top:8px;padding:10px 14px;border-radius:16px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);color:#F6F1E6;font-size:15px;line-height:1.3;text-align:left}
+.prbond span{flex:0 0 28px;height:28px;border-radius:50%;display:grid;place-items:center;background:rgba(230,199,122,.2);color:#E6C77A;font-weight:700;font-size:14px}
+.prbtns{display:flex;gap:10px;margin-top:16px}.prbtns button{flex:1;min-height:48px;border-radius:24px;font-size:14px;font-weight:600}
+.prshare{border:0;background:linear-gradient(180deg,#f1d98f,#d9b45c);color:#1a1230}.prinv{background:transparent;border:1px solid rgba(230,199,122,.55);color:#F6F1E6}
+.h4 .h4cal{display:block;width:100%;margin:12px 0 0;padding:12px 16px;min-height:56px;border-radius:18px;border:1px dashed rgba(230,199,122,.55);background:rgba(230,199,122,.06);color:#F6F1E6;text-align:left}
+.h4 .h4cal b{display:block;font-size:15px}.h4 .h4cal small{display:block;font-size:12px;color:#C9C1DE;margin-top:2px}
 </style>
 </head><body>
 <div class="stars" id="st"></div>
@@ -6255,7 +6284,7 @@ if(agn()&&AGN.ready&&AGN.ready.then) AGN.ready.then(afterBridge,afterBridge);
    после первого кадра; (2) центр ленты ставит ResizeObserver после естественной раскладки кадра, без чтения offsetLeft в коде
    отрисовки (принудительная раскладка); (3) контекст года (365 баллов) до первого кадра берётся из сохранённого, сам расчёт —
    после первого кадра частями по месяцу; разошлось — сохраняем новый и перерисовываем. Тексты и расчёт не меняются. */
-var AG_BUILD='3f8a006492ab';                     // make_v12: хэш страницы — другая сборка = другой ключ сохранённого контекста
+var AG_BUILD='777aab997dee';                     // make_v12: хэш страницы — другая сборка = другой ключ сохранённого контекста
 var _aff=[], _affDone=false;
 function afterFirstFrame(fn){ if(_affDone){ setTimeout(fn,0); return; } _aff.push(fn); }
 W3.afterFirstFrame=afterFirstFrame;
@@ -9484,6 +9513,7 @@ function h4HTML(a){
   }
   h+='<div class="h4q" id="h4-quest">'+h4QuestHTML(a)+'</div>';
   if(R&&R.py) h+="<button class=\"h4yr\" type=\"button\" data-yropen=\"1\"><span><b>Твій "+R.Y+"</b><small>особистий рік "+R.n+' · '+(R.ts?"рік "+esc(R.yname):"тема року")+'</small></span><em>'+R.n+'</em></button>';
+  if(calDue()) h+="<button class=\"h4cal\" type=\"button\" data-calrem=\"1\"><b>Нагадувати щоранку</b><small>підказки дня — в календар телефона</small></button>";
   h+='<div class="u3sec" aria-hidden="true"><i></i><span>✦</span><i></i></div></div>';
   return h;
 }
@@ -9591,6 +9621,164 @@ window.renderMe=renderMe;
 // первый вход (после анкеты и «Открытия карты») — сразу «Карта»: человек только что получил имя своей карты; со следующего запуска — «Сегодня»
 document.addEventListener('click',function(e){ var t=e.target&&e.target.closest&&e.target.closest('#ob-go,#reveal .rvbtn'); if(t){ h4Mode(false); setTimeout(h4TabSync,0); } },true);
 W3.h4Mode=h4Mode;
+
+/* ==== 1.1: приглашение «наша совместимость» (Саша 21.12: «делай, и чтобы совместимость красиво») ====
+   Ссылка ?inv=<код> несёт дату, время и город того, кто зовёт (он сам решает, кому отправить — об этом строка перед отправкой).
+   Друг открывает ссылку → на первом экране видит, кто зовёт → вводит свои данные → тот, кто звал, сам появляется в «Людях»,
+   и сразу открывается экран «Вы вдвоём». Без сервера: всё в ссылке и на телефоне. */
+var INV_KEYS=['n','d','t','nt','c','s','g','oc'];
+function invB64(s){ return btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); }
+function invUnB64(s){ s=String(s).replace(/-/g,'+').replace(/_/g,'/'); while(s.length%4) s+='='; return decodeURIComponent(escape(atob(s))); }
+function invCode(p){ var o={}; INV_KEYS.forEach(function(k){ if(p&&p[k]!=null&&p[k]!=='') o[k]=p[k]; }); o.v=1; return invB64(JSON.stringify(o)); }
+function invParse(code){ try{ var o=JSON.parse(invUnB64(code)); if(!o||!/^\d{4}-\d{2}-\d{2}$/.test(o.d||'')||(o.t&&!/^\d{1,2}:\d{2}$/.test(o.t))) return null;
+  var p={}; INV_KEYS.forEach(function(k){ if(o[k]!=null) p[k]=o[k]; }); p.n=String(p.n||'Друг').slice(0,40); p.s=p.s==='f'?'f':'m'; p.inv=1; return p; }catch(e){ return null; } }
+function invUrl(){ var b=location.origin&&location.origin!=='null'?location.origin+location.pathname:'https://astrogramm.github.io/'; return b.replace(/index(_ru)?\.html$/,'')+'?inv='+invCode(getActive()); }
+function invShare(){
+  var me=getActive(), url=invUrl(), nm=(me&&me.n)||'';
+  var text=(nm?nm+" кличе: ":'')+"подивись, як збігаються наші карти за вісьмома системами. Введи свою дату народження — "+url;
+  try{ var A=agn(); if(A&&A.events) A.events.log('invite_share',{}); }catch(e){}
+  var done=function(){ if(W3.toast) W3.toast("Посилання скопійовано — надішли його другові."); };
+  try{ if(navigator.share){ navigator.share({title:"Наша сумісність",text:text}).catch(function(){}); return; } }catch(e){}
+  try{ if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(text).then(done,function(){ prompt("Скопіюй посилання:",url); }); return; } }catch(e){}
+  try{ prompt("Скопіюй посилання:",url); }catch(e){}
+}
+function invAskShare(){   // одна строка честности перед отправкой: в ссылке — твоя дата и время рождения
+  var ov=document.createElement('div'); ov.className='invask'; ov.setAttribute('role','dialog'); ov.setAttribute('aria-modal','true');
+  ov.innerHTML="<div class=\"invbox\"><b>Покликати друга</b><p>Друг відкриє посилання, введе свою дату — і ви обоє побачите, як збігаються ваші карти.</p>"
+    +"<p class=\"invsm\">У посиланні — твоя дата, час і місто народження. Надсилай тим, кому довіряєш.</p>"
+    +"<div class=\"invbtns\"><button type=\"button\" class=\"invno\" data-invno=\"1\">Не зараз</button><button type=\"button\" class=\"invyes\" data-invyes=\"1\">Надіслати посилання</button></div></div>";
+  ov.addEventListener('click',function(e){ var t=e.target; if(t===ov||t.closest('[data-invno]')){ ov.remove(); return; } if(t.closest('[data-invyes]')){ ov.remove(); invShare(); } });
+  polish(ov); document.body.appendChild(ov);
+}
+W3.invCode=invCode; W3.invParse=invParse; W3.invShare=invShare; W3.invAsk=invAskShare;
+document.addEventListener('click',function(e){ var x=e.target&&e.target.closest&&e.target.closest('[data-invite]'); if(x){ e.preventDefault(); invAskShare(); } });
+// у получателя: код из адреса — в память до конца анкеты; адрес чистим, чтобы обновление страницы не открывало приглашение снова
+var INV=null;
+(function(){ try{ var m=/[?&]inv=([A-Za-z0-9_-]+)/.exec(location.search); if(!m) return; var p=invParse(m[1]); if(p){ INV=p; ST_set('ag_inv',JSON.stringify(p)); }
+  try{ history.replaceState(null,'',location.pathname+location.search.replace(/[?&]inv=[^&]*/,'').replace(/^&/,'?')+location.hash); }catch(e){} }catch(e){} })();
+if(!INV){ try{ INV=JSON.parse(ST_get('ag_inv')||'null'); }catch(e){ INV=null; } }
+function invSame(a,b){ return a&&b&&a.d===b.d&&(a.t||'')===(b.t||''); }
+function invAccept(){
+  if(!INV) return false; var me=getActive(); if(!me||!me.d) return false;
+  var p=INV; INV=null; try{ ST_set('ag_inv',''); }catch(e){}
+  if(invSame(p,me)) return false;                                 // своя же ссылка
+  try{ addPerson(fixP(JSON.parse(JSON.stringify(p)))); }catch(e){ return false; }
+  try{ var A=agn(); if(A&&A.events) A.events.log('invite_accept',{}); }catch(e){}
+  setTimeout(function(){ try{ if(window.AGP4&&AGP4.openPair&&window.AGDUO) AGP4.openPair(W3.ownChart(),fixP(p)).catch(function(){}); else if(typeof orbTab==='function') orbTab('people'); }catch(e){} },120);
+  return true;
+}
+W3.invAccept=invAccept; W3.invSet=function(p){ INV=p; };
+function invBanner(){   // первый экран анкеты: кто зовёт
+  if(!INV) return; var ob=$('ob-date'); if(!ob||document.querySelector('.invban')) return;
+  var host=ob.closest('section,form,.ob,div'); if(!host) return;
+  host.insertAdjacentHTML('afterbegin','<div class="invban"><b>'+esc(INV.n||'Друг')+" кличе порівняти ваші карти</b><span>Введи свою дату народження — і відкриється ваша сумісність.</span></div>");
+}
+setTimeout(invBanner,300);
+// анкета закончена → ждём, пока закроется «Открытие карты», и открываем пару
+document.addEventListener('click',function(e){ var t=e.target&&e.target.closest&&e.target.closest('#ob-go'); if(!t||!INV) return;
+  var n=0, iv=setInterval(function(){ n++; var rv=document.getElementById('reveal'); var busy=rv&&rv.offsetParent!==null&&!rv.classList.contains('done');
+    if((!busy&&n>3)||n>60){ clearInterval(iv); invAccept(); } },500); },true);
+// у кого уже есть карта — приглашение открывается сразу
+setTimeout(function(){ try{ var ob=$('ob-date'); if(INV&&!(ob&&ob.offsetParent!==null)) invAccept(); }catch(e){} },1200);
+// кнопка на «Людях»
+var _pplTopInv=orbPeopleTop;
+orbPeopleTop=function(){ var r=_pplTopInv.apply(this,arguments);
+  try{ var top=$('ppl-top'); if(top&&!top.querySelector('[data-invite]')){ var ld=top.querySelector('.orblead');
+    var b="<button class=\"invbtn\" type=\"button\" data-invite=\"1\"><span class=\"invic\" aria-hidden=\"true\">✦</span><span><b>Покликати друга</b><small>посилання — і ви побачите, як збігаються ваші карти</small></span></button>";
+    if(ld) ld.insertAdjacentHTML('afterend',b); else top.insertAdjacentHTML('beforeend',b); } }catch(e){}
+  return r; };
+
+/* ==== 1.1: красивый верх экрана «Вы вдвоём»: два героя карты друг напротив друга, золотая связь, имена,
+   три главные связки (заголовки карточек пары — тот же банк duo_*), «Поделиться нашей парой» и «Позвать ещё друга» ==== */
+function invHeroSrc(p){ try{ var m=orbMedal(p), ck=m.animal&&m.seal?nmCharKey(m.animal,m.seal):null; return {src:ck?HZ_ILL+'name/cut/'+ck+'.webp':(m.animal?illoSrc(m.animal):''), name:m.name||''}; }catch(e){ return {src:'',name:''}; } }
+function pairHero(el,a,b){
+  if(!el||el.querySelector('.prhero')) return;
+  var A1=invHeroSrc(a), B1=invHeroSrc(b), heads=[].slice.call(el.querySelectorAll('details.agp-card .agp-hh')).slice(0,3).map(function(x){ return x.textContent; });
+  var h='<div class="prhero"><div class="prstage"><div class="prglow"></div>'
+    +'<figure class="prp pra">'+(A1.src?'<img src="'+A1.src+'" alt="" decoding="async" onerror="this.remove()">':'')+'<figcaption><b>'+esc("Ти")+'</b><small>'+esc(A1.name)+'</small></figcaption></figure>'
+    +'<div class="prlink" aria-hidden="true"><i></i><span>✦</span><i></i></div>'
+    +'<figure class="prp prb">'+(B1.src?'<img src="'+B1.src+'" alt="" decoding="async" onerror="this.remove()">':'')+'<figcaption><b>'+esc(b.n||'')+'</b><small>'+esc(B1.name)+'</small></figcaption></figure></div>'
+    +(heads.length?"<div class=\"prbonds\"><div class=\"prcap\">Головне між вами</div>"+heads.map(function(t,i){ return '<button class="prbond" type="button" data-prb="'+i+'"><span>'+(i+1)+'</span>'+esc(t)+'</button>'; }).join('')+'</div>':'')
+    +"<div class=\"prbtns\"><button class=\"prshare\" type=\"button\" data-prshare=\"1\">Поділитися нашою парою</button><button class=\"prinv\" type=\"button\" data-invite=\"1\">Покликати ще друга</button></div></div>";
+  var h1=el.querySelector('.agp-h1'); if(h1) h1.insertAdjacentHTML('afterend',h); else el.insertAdjacentHTML('afterbegin',h);
+  el.addEventListener('click',function(e){
+    var bd=e.target.closest&&e.target.closest('[data-prb]');
+    if(bd){ var c=el.querySelectorAll('details.agp-card')[+bd.getAttribute('data-prb')]; if(c){ c.open=true; c.scrollIntoView({behavior:'smooth',block:'center'}); } return; }
+    if(e.target.closest&&e.target.closest('[data-prshare]')){
+      try{ var A=agn(); if(A&&A.events) A.events.log('pair_share',{}); }catch(e2){}
+      var img=null; try{ if(B1.src){ img=new Image(); img.src=B1.src; } }catch(e3){}
+      if(W3.shareCard) setTimeout(function(){ W3.shareCard({cap:"Наша сумісність", title:"Я і "+(b.n||''), lines:heads, img:img, text:"Подивись, як збігаються наші карти — Astrogramm"}); },img&&!img.complete?250:0); }
+  });
+  polish(el.querySelector('.prhero'));
+}
+W3.pairHero=pairHero;
+if(window.AGP4&&AGP4.openPair){ var _openPairH=AGP4.openPair; AGP4.openPair=function(a,b){ return _openPairH.apply(this,arguments).then(function(el){ try{ pairHero(el,a,b); }catch(e){} return el; }); }; }
+
+/* ==== 1.1: утренние подсказки в веб-версии (Саша 21.12 «делай пуш-уведомления») ====
+   В телефонном приложении утреннее уведомление уже есть (AGN.notify, LocalNotifications, 7 дней вперёд, тихие часы).
+   В браузере пуш без сервера невозможен, поэтому: файл календаря на 30 дней — каждое утро событие с баллом, советом
+   и сильными часами и напоминанием в выбранное время. Календарь телефона напоминает сам, сеть и сервер не нужны. */
+function isNativeApp(){ try{ return !!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()); }catch(e){ return false; } }
+function calDays(n){
+  var out=[], k0=selKey;
+  try{ for(var i=0;i<n;i++){ var k=shiftKey(todayKey,i), d=DATA[k]; if(!d) continue;
+      selKey=k; var r=null, act=null; try{ r=dayPick12(); }catch(e){}
+      if(r&&APP_DAY[r.main]) act=APP_DAY[r.main].do[0];
+      var hrs=[]; for(var j=0;j<12;j++) if(d.hrs&&d.hrs[j]==='strong') hrs.push(j);
+      out.push({k:k,sc:d.sc,v:d.v,act:act,hrs:hrs}); } }catch(e){}
+  selKey=k0; return out;
+}
+function icsEsc(s){ return String(s==null?'':s).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n'); }
+function icsFold(l){   // RFC 5545: строки ≤ 75 байт UTF-8, перенос — CRLF + пробел, буквы не режем
+  var o='', cur='', n=0; for(var i=0;i<l.length;i++){ var ch=l[i], c=l.charCodeAt(i), b=c<128?1:c<2048?2:(c>=0xD800&&c<0xDC00)?4:3;
+    if(b===4){ ch+=l[++i]; } if(n+b>(o?74:75)){ o+=cur+'\r\n '; cur=''; n=0; } cur+=ch; n+=b; } return o+cur; }
+function calICS(days,hm,url){
+  var t=String(hm||'08:30').split(':'), H=('0'+(+t[0]||8)).slice(-2), M=('0'+(+t[1]||0)).slice(-2), stamp=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+Z$/,'Z');
+  var L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Astrogramm//day//UK','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:Astrogramm'];
+  var tm=(+H)*60+(+M), nowM=new Date().getHours()*60+new Date().getMinutes();
+  days.forEach(function(d){ var ds=d.k.replace(/-/g,''); if(d.k===todayKey&&nowM>=tm) return;   // сегодняшнее время уже прошло
+    // как в утреннем уведомлении приложения: только часы впереди (начало ≥ времени напоминания) и до 22:00
+    var hr=d.hrs.map(function(j){ return {j:j,s:((23+2*j)%24)*60}; }).filter(function(x){ return x.j>0&&x.s>=tm&&x.s<22*60; }).map(function(x){ return HB_TIME[x.j]; });
+    var act=d.act?String(d.act).replace(/[.\s]+$/,''):''; act=act?act.charAt(0).toUpperCase()+act.slice(1)+'.':'';
+    var desc=(act?act+'\n':'')+(hr.length?"Сильні години: "+hr.slice(0,3).join(', ')+'\n':'')+"Це тло дня, не прогноз подій.\n"+url;
+    L.push('BEGIN:VEVENT','UID:ag-'+ds+'-'+H+M+'@astrogramm.github.io','DTSTAMP:'+stamp,'DTSTART:'+ds+'T'+H+M+'00','DURATION:PT15M',
+      'SUMMARY:'+icsEsc('Astrogramm · '+d.sc+' · '+d.v),'DESCRIPTION:'+icsEsc(desc),'URL:'+url,'TRANSP:TRANSPARENT',
+      'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsEsc("Твій день: "+d.sc+' · '+d.v),'TRIGGER:PT0M','END:VALARM','END:VEVENT'); });
+  L.push('END:VCALENDAR'); return L.map(icsFold).join('\r\n')+'\r\n';
+}
+W3.calICS=calICS; W3.calDays=calDays;
+function calOpen(){
+  var tm='08:30'; try{ tm=JSON.parse(ST_get('ag_calrem')||'{}').time||tm; }catch(e){}
+  var b=openOverlay("<h1>Підказки дня в календар</h1><div class=\"frsub\">щоранку — бал, порада і сильні години</div>"
+    +"<p class=\"w3note\" style=\"margin-top:12px\">Додамо в календар телефона 30 ранкових подій із нагадуванням. Календар нагадає сам — навіть без інтернету. Через 30 днів зайди сюди ще раз і додай наступні.</p>"
+    +"<label class=\"w3lbl\" for=\"w3-ctime\" style=\"margin-top:16px\">Час</label><input id=\"w3-ctime\" class=\"w3in\" type=\"text\" inputmode=\"numeric\" maxlength=\"5\" placeholder=\"ГГ:ХХ\" value=\""+esc(tm)+'">'
+    +"<div class=\"w3err\" id=\"w3-cerr\"></div><button class=\"wbtn\" id=\"w3-cgo\">Додати в календар</button>",openMenu);
+  if(W3.timeMask) W3.timeMask($('w3-ctime'));
+  TAP($('w3-cgo'),function(){
+    var v=(W3.normTime&&W3.normTime($('w3-ctime').value,360,1290))||null;
+    if(!v){ var e=$('w3-cerr'); if(e) e.textContent="Час — з 06:00 до 21:30."; return; }
+    try{ ST_set('ag_calrem',JSON.stringify({time:v,from:todayKey})); }catch(e){}
+    var url=(location.origin&&location.origin!=='null'?location.origin+location.pathname:'https://astrogramm.github.io/').replace(/index(_ru)?\.html$/,'');
+    var ics=calICS(calDays(30),v,url), bl=new Blob([ics],{type:'text/calendar;charset=utf-8'}), f=null;
+    try{ var A=agn(); if(A&&A.events) A.events.log('calrem_add',{}); }catch(e){}
+    try{ f=new File([bl],'astrogramm-30.ics',{type:'text/calendar'}); }catch(e){}
+    try{ if(f&&navigator.canShare&&navigator.canShare({files:[f]})&&/iPhone|iPad|Android/i.test(navigator.userAgent)){ navigator.share({files:[f],title:'Astrogramm'}).catch(function(){}); return; } }catch(e){}
+    var a=document.createElement('a'); a.href=URL.createObjectURL(bl); a.download='astrogramm-30.ics'; document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },1500);
+    if(W3.toast) W3.toast("Файл календаря готовий — відкрий його й натисни «Додати всі».");
+  });
+}
+W3.calOpen=calOpen;
+// в браузере пункт «Утреннее уведомление» заменяется календарём (без телефонного приложения уведомление не дойдёт)
+(function(){ if(isNativeApp()) return;
+  var put=function(){ if(!W3.menuExtra) return; W3.menuExtra=W3.menuExtra.filter(function(x){ return x.id!=='notify'; });
+    if(!W3.menuExtra.some(function(x){ return x.id==='calrem'; })) W3.menuExtra.unshift({id:'calrem',title:"Підказки дня в календар",sub:"щоранку — нагадування в телефоні",ico:'cal',fn:calOpen}); };
+  put(); var _om=typeof openMenu==='function'?openMenu:null; if(_om){ openMenu=function(){ put(); return _om.apply(this,arguments); }; window.openMenu=openMenu; }
+})();
+
+function calDue(){ if(isNativeApp()) return false; try{ var c=JSON.parse(ST_get('ag_calrem')||'null'); if(!c||!c.from) return true;
+  return (new Date(todayKey+'T12:00:00')-new Date(c.from+'T12:00:00'))/864e5>=25; }catch(e){ return true; } }
+document.addEventListener('click',function(e){ var x=e.target&&e.target.closest&&e.target.closest('[data-calrem]'); if(x){ e.preventDefault(); calOpen(); } });
 
 /* ---------------------------------------------------------------- 16. старт */
 // каталог городов движка — рядом со страницей (geo/cities.json); без него — запасной список 32 городов
