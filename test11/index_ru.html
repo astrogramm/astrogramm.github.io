@@ -1521,6 +1521,10 @@ html.ui4:not(.h4now) #s-me > .h4{display:none!important}
 #s-today .h4tolink span{font-size:13px;color:#E6C77A}
 .h4 .h4adv .h4dont{font-size:13px;line-height:1.35;color:rgba(246,241,230,.72);margin:4px 0 0}
 .h4 .h4adv .h4dont b{color:#E8A08A;font-weight:600}
+#s-today details.w3jrn{display:none}
+html:not(.h4now) #h4-jrn{display:none}
+#s-me details.h4jrn{margin:12px 16px 0}
+#s-me details.h4jrn summary small{display:block;font-size:12px;color:#B7AECD;font-weight:400;margin-top:2px}
 </style>
 </head><body>
 <div class="stars" id="st"></div>
@@ -6265,7 +6269,7 @@ if(agn()&&AGN.ready&&AGN.ready.then) AGN.ready.then(afterBridge,afterBridge);
    после первого кадра; (2) центр ленты ставит ResizeObserver после естественной раскладки кадра, без чтения offsetLeft в коде
    отрисовки (принудительная раскладка); (3) контекст года (365 баллов) до первого кадра берётся из сохранённого, сам расчёт —
    после первого кадра частями по месяцу; разошлось — сохраняем новый и перерисовываем. Тексты и расчёт не меняются. */
-var AG_BUILD='54e05a71f943';                     // make_v12: хэш страницы — другая сборка = другой ключ сохранённого контекста
+var AG_BUILD='9ce18c1ed850';                     // make_v12: хэш страницы — другая сборка = другой ключ сохранённого контекста
 var _aff=[], _affDone=false;
 function afterFirstFrame(fn){ if(_affDone){ setTimeout(fn,0); return; } _aff.push(fn); }
 W3.afterFirstFrame=afterFirstFrame;
@@ -9821,6 +9825,27 @@ renderToday=function(){ var r=_h4rtCal.apply(this,arguments);
   return r; };
 document.addEventListener('click',function(e){ var b=e.target.closest&&e.target.closest('[data-h4tonow]'); if(!b) return;
   var t=document.querySelector('.orbtab[data-orbtab="now"]'); if(t) t.click(); },true);
+// «Журнал сверки» — на «Сегодня» под квестом, рядом с вечерней сверкой (сверка раскладки 21.12): журнал общий для всех дней
+// (14 последних оценок + совпадения), это не разбор выбранного дня календаря. Узел #pane-jrn один: каждый раз, когда календарь
+// пересобирает свой, мы переносим свежий сюда, а пустой «Журнал дня» в календаре прячем (CSS). Заметка — всегда на сегодня.
+function h4JrnPlace(){
+  try{ var me=$('s-me'), top=$('ui3-top'); if(!me||!top) return;
+    var host=$('h4-jrn'); if(!host){ host=document.createElement('details'); host.id='h4-jrn'; host.className='why12 h4jrn';
+      host.innerHTML='<summary><span>'+esc('Журнал сверки')+'<small>'+esc('твои оценки дней и совпадения с прогнозом')+'</small></span></summary>'; }
+    if(host.previousElementSibling!==top) top.insertAdjacentElement('afterend',host);
+    var all=document.querySelectorAll('[id="pane-jrn"]'), fresh=null;
+    for(var i=0;i<all.length;i++){ if(!host.contains(all[i])) fresh=all[i]; }
+    var mine=host.querySelector('#pane-jrn');
+    if(fresh){ if(mine) mine.remove(); fresh.classList.remove('tabpane'); host.appendChild(fresh); h4JrnRender(); }
+    else if(!mine){ host.insertAdjacentHTML('beforeend','<div id="pane-jrn"></div>'); h4JrnRender(); }   // «Сегодня» пересобран целиком — журнал рисуем заново
+  }catch(e){}
+}
+function h4JrnRender(){ if(typeof renderJournal!=='function'||typeof selKey==='undefined') return; var k=selKey; selKey=todayKey; try{ renderJournal(); }finally{ selKey=k; } }
+document.addEventListener('click',function(e){ var b=e.target.closest&&e.target.closest('#h4-jrn #jn-save'); if(!b||typeof selKey==='undefined') return;
+  var k=selKey; selKey=todayKey; setTimeout(function(){ selKey=k; },0); },true);
+var _h4rtJ=renderToday; renderToday=function(){ var r=_h4rtJ.apply(this,arguments); h4JrnPlace(); return r; };
+var _h4rmJ=renderMe; renderMe=function(){ var r=_h4rmJ.apply(this,arguments); h4JrnPlace(); return r; };
+W3.h4JrnPlace=h4JrnPlace;
 
 /* ---------------------------------------------------------------- 16. старт */
 // каталог городов движка — рядом со страницей (geo/cities.json); без него — запасной список 32 городов
