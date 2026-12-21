@@ -1377,6 +1377,9 @@ html.ui3 #s-me.u3on .orbbar{padding-bottom:6px}
 .u3ds,.u3coll,.u3lvl,.u3deck .u3cd{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .u3lvl:active .u3hex,.u3ds:active,.u3coll:active{transform:scale(.96)}
 .u3deck .u3cd{pointer-events:auto}
+/* обзор 19.12 №17: подзаголовок шапки календаря в одну строку — кнопка «Сегодня» не заставляет вёрстку прыгать */
+.orbmon span{white-space:nowrap}
+.orbmon{min-width:0}
 </style>
 </head><body>
 <div class="stars" id="st"></div>
@@ -6153,7 +6156,7 @@ if(agn()&&AGN.ready&&AGN.ready.then) AGN.ready.then(afterBridge,afterBridge);
    после первого кадра; (2) центр ленты ставит ResizeObserver после естественной раскладки кадра, без чтения offsetLeft в коде
    отрисовки (принудительная раскладка); (3) контекст года (365 баллов) до первого кадра берётся из сохранённого, сам расчёт —
    после первого кадра частями по месяцу; разошлось — сохраняем новый и перерисовываем. Тексты и расчёт не меняются. */
-var AG_BUILD='fcdb07fb5265';                     // make_v12: хэш страницы — другая сборка = другой ключ сохранённого контекста
+var AG_BUILD='256c7c7ee5f3';                     // make_v12: хэш страницы — другая сборка = другой ключ сохранённого контекста
 var _aff=[], _affDone=false;
 function afterFirstFrame(fn){ if(_affDone){ setTimeout(fn,0); return; } _aff.push(fn); }
 W3.afterFirstFrame=afterFirstFrame;
@@ -6905,7 +6908,8 @@ W3.pathData=pathData; W3.pathBalance=pathBalance; W3.pathGod=pathGod; W3.pathStr
 
 /* ---- 1. уровень словами рядом с линиями (ось «Уникальность»): сторона спора, сфера, «Откуда» ---- */
 var W15_T=U.w15||{};
-var TIER_WORD={1:t(W15_T,'tier1','одна система'),2:t(W15_T,'tier2',"дві різні системи"),3:t(W15_T,'tier3',"три різні системи")};
+// обзор 19.12 №10: «две разные системы» новичку непонятно — подпись говорит, что системы ПОДТВЕРЖДАЮТ вывод (это про надёжность)
+var TIER_WORD={1:t(W15_T,'tier1',"бачить 1 система"),2:t(W15_T,'tier2',"підтверджують 2 системи"),3:t(W15_T,'tier3',"підтверджують 3 системи")};
 W3.TIER_WORD=TIER_WORD;
 var _tierBadge0=tierBadge;
 tierBadge=function(n,words){
@@ -8597,7 +8601,7 @@ renderToday=function(){
   var hk=null; try{ hk=hzKey(d.gz); }catch(e){}
   var br=hk&&hk.branch, brI=br?ORB_BR.indexOf(br.replace('branch_','')):-1;
   var v=d.v, col=ORB_VCOL[v]||'#F2D06B', C=2*Math.PI*112, sc=Math.max(0,Math.min(100,+d.sc||0));
-  var bar='<div class="orbbar"><div class="orbmon"><b>'+ORB_MONN[dt.getMonth()]+' '+dt.getFullYear()+"</b><span>натисни на будь-який день</span></div><div class=\"orbbtns\">"
+  var bar='<div class="orbbar"><div class="orbmon"><b>'+ORB_MONN[dt.getMonth()]+' '+dt.getFullYear()+"</b><span>обери день</span></div><div class=\"orbbtns\">"
     +(isT?'':"<button type=\"button\" class=\"orbbtn main\" id=\"orb-gotoday\">Сьогодні</button>")
     +"<button type=\"button\" class=\"orbbtn\" id=\"orb-month\">Місяць</button><button class=\"orbmenu\" type=\"button\" data-menu=\"1\" aria-label=\"Меню\">"+ORB_IC.menu+'</button></div></div>';
   var month=box.querySelector('.date .tap[data-t="month"]');
