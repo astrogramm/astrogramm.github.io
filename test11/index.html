@@ -1452,6 +1452,10 @@ html.ui4 #s-me .h4 button:active{transform:scale(.98)}
 .h4ovimg img{border-radius:28px}
 .h4acc{width:100%;margin-top:10px;display:flex;align-items:center;gap:12px;border-radius:16px;padding:12px 14px;min-height:56px;border:1px solid rgba(95,214,154,.45);background:rgba(95,214,154,.08);color:#F2EEFA;text-align:left;cursor:pointer}.h4acc b{font:300 30px var(--font-body);color:#5FD69A}.h4acc span{font:500 13px var(--font-body);color:#B7AECD}
 .h4acc0{margin-top:8px;font:500 13px var(--font-body);color:#B7AECD}
+/* 1.1: вкладка «Сегодня» — экран s-me в режиме D6; «Карта» — только орбита */
+html.ui4.h4now #s-me > #orb-stage, html.ui4.h4now #s-me > .orbsday, html.ui4.h4now #s-me > .orbunder{display:none!important}
+html.ui4:not(.h4now) #s-me > .h4{display:none!important}
+.orbtabs.h4tabs .orbtab{min-width:0}
 </style>
 </head><body>
 <div class="stars" id="st"></div>
@@ -6228,7 +6232,7 @@ if(agn()&&AGN.ready&&AGN.ready.then) AGN.ready.then(afterBridge,afterBridge);
    после первого кадра; (2) центр ленты ставит ResizeObserver после естественной раскладки кадра, без чтения offsetLeft в коде
    отрисовки (принудительная раскладка); (3) контекст года (365 баллов) до первого кадра берётся из сохранённого, сам расчёт —
    после первого кадра частями по месяцу; разошлось — сохраняем новый и перерисовываем. Тексты и расчёт не меняются. */
-var AG_BUILD='23b93a9e3a55';                     // make_v12: хэш страницы — другая сборка = другой ключ сохранённого контекста
+var AG_BUILD='5fceffaca329';                     // make_v12: хэш страницы — другая сборка = другой ключ сохранённого контекста
 var _aff=[], _affDone=false;
 function afterFirstFrame(fn){ if(_affDone){ setTimeout(fn,0); return; } _aff.push(fn); }
 W3.afterFirstFrame=afterFirstFrame;
@@ -9472,6 +9476,47 @@ document.addEventListener('click',function(e){
 });
 /* 1.1: new home on by default in this build; ag_ui4='0' brings back the ui3 top */
 (function(){ try{ if(ST_get('ag_ui4')!=='0') document.documentElement.classList.add('ui4'); }catch(e){ document.documentElement.classList.add('ui4'); } })();
+
+/* ---- 1.1: «Сегодня» — отдельная вкладка (макет D6, Саша 20.12): Сегодня · Календарь · Карта · Люди ----
+   «Сегодня» и «Карта» — один экран s-me в двух режимах: html.h4now показывает только блок D6 (герой, день, часы, квест),
+   без него — орбиту карты. Любой переход внутрь карты (orbGo) переключает в «Карту». */
+var H4_SUN='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M4.2 4.2l1.7 1.7M18.1 18.1l1.7 1.7M2.5 12h2.4M19.1 12h2.4M4.2 19.8l1.7-1.7M18.1 5.9l1.7-1.7" stroke-linecap="round"/></svg>';
+function h4Mode(now){ var H=document.documentElement; H.classList.toggle('h4now',!!now);
+  var w=document.querySelector('#s-me > .orbbar .orbwhere'); if(w){ if(now){ if(!w.hasAttribute('data-h4w')) w.setAttribute('data-h4w',w.innerHTML); w.innerHTML="<b>Сьогодні</b>"; }
+    else if(w.hasAttribute('data-h4w')){ w.innerHTML=w.getAttribute('data-h4w'); w.removeAttribute('data-h4w'); } } }
+function h4TabSync(){ var t=(h4On()&&document.documentElement.classList.contains('h4now')&&$('s-me').classList.contains('on'))?'now':ORB.tab;
+  document.querySelectorAll('.orbtab').forEach(function(b){ b.setAttribute('aria-selected',String(b.getAttribute('data-orbtab')===t)); }); }
+(function(){
+  var nav=document.querySelector('nav.orbtabs'); if(!nav||!h4On()) return;
+  nav.insertAdjacentHTML('afterbegin',"<button class=\"orbtab\" role=\"tab\" type=\"button\" data-orbtab=\"now\" aria-selected=\"false\" aria-label=\"Сьогодні\">"+H4_SUN+"<span class=\"tl\">Сьогодні</span></button>");
+  var cal=nav.querySelector('[data-orbtab="today"]'); if(cal) nav.insertBefore(cal,nav.querySelector('[data-orbtab="me"]'));   // порядок как в макете
+  nav.classList.add('h4tabs');
+  nav.addEventListener('click',function(e){ var b=e.target.closest('[data-orbtab]'); if(!b) return; var t=b.getAttribute('data-orbtab');
+    if(t==='now'){ e.stopImmediatePropagation(); h4Mode(true); renderMe(); gotoScreen('me'); window.scrollTo(0,0); h4TabSync(); }
+    else if(t==='me'){ h4Mode(false); setTimeout(h4TabSync,0); }
+    else setTimeout(h4TabSync,0); },true);
+  h4Mode(true);   // старт: приложение открывается на «Сегодня» (раньше — на «Карте»)
+  setTimeout(h4TabSync,0);
+  // свайп: порядок вкладок Сегодня → Календарь → Карта → Люди
+  var x0=null,y0=null,t0=0, SK='.orbstrip,.wsview,.deck,.dview,.tabbar,.hours,input,textarea,select,#welcome,#fullread,#panel,.agp-scr,.orbsheet,#famscreen,#letscreen,#vipscreen,.portraitmini,[data-ldel],.w3row,#h4ov';
+  document.addEventListener('touchstart',function(e){ var tg=e.target; if(ORB.sheet||(tg&&tg.closest&&tg.closest(SK))||document.body.classList.contains('pon')){ x0=null; return; } x0=e.touches[0].clientX; y0=e.touches[0].clientY; t0=Date.now(); },{passive:true,capture:true});
+  document.addEventListener('touchend',function(e){ if(x0==null) return; var dx=e.changedTouches[0].clientX-x0, dy=e.changedTouches[0].clientY-y0; x0=null;
+    if(!(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.6&&Date.now()-t0<900)) return;
+    var now=document.documentElement.classList.contains('h4now')&&$('s-me').classList.contains('on');
+    if(now&&dx<0){ e.stopImmediatePropagation(); h4Mode(false); orbTab('today'); h4TabSync(); }               // Сегодня → Календарь
+    else if(ORB.tab==='today'&&dx>0){ e.stopImmediatePropagation(); var b=document.querySelector('[data-orbtab="now"]'); if(b) b.click(); } // Календарь → Сегодня
+    else if(ORB.tab==='today'&&dx<0){ e.stopImmediatePropagation(); h4Mode(false); orbTab('me'); h4TabSync(); }  // Календарь → Карта
+  },{passive:true,capture:true});
+})();
+// любой путь в «Карту» (орбита, сфера, «Ты целиком») выключает режим «Сегодня»
+var _orbGoH4=orbGo; orbGo=function(){ if(document.documentElement.classList.contains('h4now')){ h4Mode(false); setTimeout(h4TabSync,0); } return _orbGoH4.apply(this,arguments); };
+var _gotoH4=gotoScreen; gotoScreen=function(scr){ var r=_gotoH4.apply(this,arguments); if(scr!=='me'&&document.documentElement.classList.contains('h4now')) h4Mode(false); setTimeout(h4TabSync,0); return r; };
+window.gotoScreen=gotoScreen;
+var _renderMeH4b=renderMe; renderMe=function(){ var r=_renderMeH4b.apply(this,arguments); try{ if(document.documentElement.classList.contains('h4now')) h4Mode(true); }catch(e){} return r; };
+window.renderMe=renderMe;
+// первый вход (после анкеты и «Открытия карты») — сразу «Карта»: человек только что получил имя своей карты; со следующего запуска — «Сегодня»
+document.addEventListener('click',function(e){ var t=e.target&&e.target.closest&&e.target.closest('#ob-go,#reveal .rvbtn'); if(t){ h4Mode(false); setTimeout(h4TabSync,0); } },true);
+W3.h4Mode=h4Mode;
 
 /* ---------------------------------------------------------------- 16. старт */
 // каталог городов движка — рядом со страницей (geo/cities.json); без него — запасной список 32 городов
