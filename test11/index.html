@@ -851,6 +851,16 @@ details.w3footd[open] .pcmore{display:none}
 /* обзор 19.12 №16: подписи полосок одной ширины — нулевая линия на одной вертикали */
 .divrow .dl{flex:0 0 132px;min-width:0}
 .divzero{font-size:12px;color:#9a93bd;margin:2px 0 4px;padding-left:140px}
+/* обзор 19.12 №9: раскрытия «Для тех, кто знает системы» и «Журнал дня» внутри «Ещё о дне» */
+.w3pro,.w3jrn{margin-top:12px}
+.w3proh{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#C9A961;margin:14px 0 6px}
+.w3propane{display:block}
+.why12[open] .why12:not([open])>summary::after{content:"+"}
+.why12.w3pro>summary,.why12.w3jrn>summary{font-size:15px!important}
+/* обзор 19.12 №15: у карточек-раскрытий («Из чего собран день», «Ещё о дне» и вложенные) — внутренний отступ 16 px,
+   текст не прилипает к рамке, «+ / −» не висит на правой рамке */
+html body details.why12{padding:0 16px}
+html body details.why12 details.why12{padding:0 14px}
 </style>
 <style id="v12-orb">
 /* Astrogramm v12 · #18 «Аметист top» + «Орбиты» (app/design-variants/amethyst/README.md, решения Саши 06.10)
@@ -1380,6 +1390,9 @@ html.ui3 #s-me.u3on .orbbar{padding-bottom:6px}
 /* обзор 19.12 №17: подзаголовок шапки календаря в одну строку — кнопка «Сегодня» не заставляет вёрстку прыгать */
 .orbmon span{white-space:nowrap}
 .orbmon{min-width:0}
+/* обзор 19.12 №14: медальон животного на плитке дня не наезжает на подпись «День Кролика» */
+.u3t.day>small{display:block;padding-right:46px;white-space:normal;line-height:1.2}
+.u3t.day img{width:68px;height:68px;right:-12px;top:-16px}
 
 /* home 1.1 (D6): flow layout, nothing absolutely positioned except decoration; tap targets >= 44px */
 html.ui4 #s-me .h4{max-width:430px;margin:0 auto;padding:4px 16px 8px;color:#F2EEFA}
@@ -6238,7 +6251,7 @@ if(agn()&&AGN.ready&&AGN.ready.then) AGN.ready.then(afterBridge,afterBridge);
    после первого кадра; (2) центр ленты ставит ResizeObserver после естественной раскладки кадра, без чтения offsetLeft в коде
    отрисовки (принудительная раскладка); (3) контекст года (365 баллов) до первого кадра берётся из сохранённого, сам расчёт —
    после первого кадра частями по месяцу; разошлось — сохраняем новый и перерисовываем. Тексты и расчёт не меняются. */
-var AG_BUILD='eb486d2454e4';                     // make_v12: хэш страницы — другая сборка = другой ключ сохранённого контекста
+var AG_BUILD='6feffe96455b';                     // make_v12: хэш страницы — другая сборка = другой ключ сохранённого контекста
 var _aff=[], _affDone=false;
 function afterFirstFrame(fn){ if(_affDone){ setTimeout(fn,0); return; } _aff.push(fn); }
 W3.afterFirstFrame=afterFirstFrame;
@@ -8093,6 +8106,25 @@ openPanel=function(title,kind,col,txt){
   return _openPanelZ.call(this,title,kind,col,s);
 };
 window.openPanel=openPanel;
+/* обзор 19.12 №9: «Ещё о дне» без перегруза. Вкладки — только «Сейчас», «Часы», «7 дней»;
+   «Слои дня», «Влияния», «Ретро», сторона света и «Фон месяца» — в раскрытии «Для тех, кто знает системы»;
+   «Журнал» — отдельное раскрытие. Панели не перерисовываются — только переносятся (их обработчики живут). */
+var MORE_KEEP={now:1,hrs:1,week:1};
+var MORE_PRO=[['day',"Шари дня"],['infl',"Впливи"],['retro','Ретро']];
+function moreTidy(){ var m=$('t-more'); if(!m||m.getAttribute('data-tidy')) return; m.setAttribute('data-tidy','1');
+  var bar=m.querySelector('.tabbar'); if(!bar) return;
+  [].slice.call(bar.querySelectorAll('.tb')).forEach(function(tb){ if(!MORE_KEEP[tb.getAttribute('data-tab')]) tb.parentNode.removeChild(tb); });
+  if(!bar.querySelector('.tb.on')){ var f=bar.querySelector('.tb[data-tab="now"]'); if(f) f.click(); }
+  var pro=document.createElement('details'); pro.className='why12 w3pro'; pro.innerHTML='<summary>'+esc("Для тих, хто знає системи")+'</summary>';
+  [].slice.call(m.querySelectorAll('.w3dir,.month12')).forEach(function(x){ pro.appendChild(x); });
+  MORE_PRO.forEach(function(p){ var pane=$('pane-'+p[0]); if(!pane) return; var h=document.createElement('div'); h.className='w3proh'; h.textContent=p[1];
+    pane.classList.remove('tabpane'); pane.classList.add('w3propane'); pro.appendChild(h); pro.appendChild(pane); });
+  var jr=$('pane-jrn'), jd=null; if(jr){ jd=document.createElement('details'); jd.className='why12 w3jrn'; jd.innerHTML='<summary>'+esc('Журнал дня')+'</summary>'; jr.classList.remove('tabpane'); jr.classList.add('w3propane'); jd.appendChild(jr); }
+  var say=$('say-day'), anchor=say||m.lastChild;
+  if(jd) m.insertBefore(jd,anchor); m.insertBefore(pro,anchor); }
+W3.moreTidy=moreTidy;
+var _renderTodayMore=renderToday; renderToday=function(){ var r=_renderTodayMore.apply(this,arguments); try{ moreTidy(); }catch(e){} return r; };
+window.renderToday=renderToday;
 
 /* ================================================================ «Открытие карты» v3 (чат «Открытие карты 2», 14.10.2026)
    Одна реализация для приложения (make_v12.py вшивает после orb.js, заменяет rvRun) и для тестовой страницы
