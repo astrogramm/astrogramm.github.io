@@ -848,6 +848,9 @@ details.w3footd[open] .pcmore{display:none}
 
 /* audit F-A С12: «+» у заголовка карточки пары — отступ и своя колонка, заголовок переносится, а не наезжает */
 .agp-acc>summary{gap:14px}.agp-card>summary .agp-hh{flex:1 1 auto;min-width:0}.agp-acc>summary:after{flex:none;width:28px;text-align:center}
+/* обзор 19.12 №16: подписи полосок одной ширины — нулевая линия на одной вертикали */
+.divrow .dl{flex:0 0 132px;min-width:0}
+.divzero{font-size:12px;color:#9a93bd;margin:2px 0 4px;padding-left:140px}
 </style>
 <style id="v12-orb">
 /* Astrogramm v12 · #18 «Аметист top» + «Орбиты» (app/design-variants/amethyst/README.md, решения Саши 06.10)
@@ -6150,7 +6153,7 @@ if(agn()&&AGN.ready&&AGN.ready.then) AGN.ready.then(afterBridge,afterBridge);
    после первого кадра; (2) центр ленты ставит ResizeObserver после естественной раскладки кадра, без чтения offsetLeft в коде
    отрисовки (принудительная раскладка); (3) контекст года (365 баллов) до первого кадра берётся из сохранённого, сам расчёт —
    после первого кадра частями по месяцу; разошлось — сохраняем новый и перерисовываем. Тексты и расчёт не меняются. */
-var AG_BUILD='29676488c40d';                     // make_v12: хэш страницы — другая сборка = другой ключ сохранённого контекста
+var AG_BUILD='fcdb07fb5265';                     // make_v12: хэш страницы — другая сборка = другой ключ сохранённого контекста
 var _aff=[], _affDone=false;
 function afterFirstFrame(fn){ if(_affDone){ setTimeout(fn,0); return; } _aff.push(fn); }
 W3.afterFirstFrame=afterFirstFrame;
@@ -7234,7 +7237,7 @@ function nakUnsure(p){
 W3.nakUnsure=nakUnsure;
 // слова для новичка в панелях дня (круг 4 приёмки): термин остаётся в строке «Для тех, кто знает системы»
 var TERM_WORDS=[[/Стовбур дня/g,"Енергія дня"],   // обзор 19.12 №2: «Стихия дня» — только слой D10 (стихия против полезной), десять богов — «Энергия дня»
-  [/Події гілки/g,"Тварина дня і твоя карта"],[/Ведична тара/g,"Місячна зірка (індійський календар)"],
+  [/Події гілки/g,"Тварина дня і твоя карта"],[/Ведична тара/g,"Місячна зірка"],
   [/до твоєї точки «МС»(?: \(МС\))?/g,"до вершини твоєї карти (МС — мета і репутація)"],[/модифікатор до кожного дня/g,"поправка до кожного дня"],
   [/Стовп місяця — найвагоміший після дня в класичному Бацзи/g,"Місяць — найвагоміший шар після дня в китайському календарі"],
   [/Нейтральна гілка/g,"Нейтральний день"],[/Гілка дня не утворює зв’язку з гілкою твого дня народження/g,"Тварина дня ніяк не пов’язана з твариною твого дня народження"],
@@ -7982,6 +7985,28 @@ var _whyHTML_br=whyHTML;
 function brFix(h,es){ h=String(h); return (es&&h.indexOf(BR_NONE_RU)>=0)?h.split(BR_NONE_RU).join(es>0?BR_NONE_T.pos:BR_NONE_T.neg):h; }
 W3.brFix=brFix;
 whyHTML=function(d){ var h=_whyHTML_br(d); try{ h=brFix(h,branchSum2(d||DATA[selKey])); }catch(e){} return h; };
+/* обзор 19.12 №8 и №16: лист балла рисуется из тех же слоёв, из которых считается балл (layerScore: 13 слоёв всех систем
+   + поправка на обычный день этой карты). Раньше полосок было 6 старых — балл 48 при одних зелёных полосках, транзиты с минусом не видны.
+   Нулевые слои — одной строкой «без влияния: …»; подписи одной ширины, нулевая линия на одной вертикали. */
+var SC_NAMES={gochara:"Місяць від твого Місяця (джйотиш)",tzolkin:"Знак дня майя і твій кін",numer:"Особистий день і число шляху",feng:"Сторона дня і твій гуа",matrix:"Аркан дня у твоїй матриці",bazi:"Стовп дня і твої гілки",luck:"Стовп удачі",trio:"Союзи знаків",
+    off:"Черговий день",tara:"Місячна стоянка",phase:"Фаза Місяця",
+    transit:"Транзити до твоєї карти",moonasp:"Аспекти Місяця"};
+function scRow(l,v){ var a=Math.abs(v), pct=Math.min(100,Math.round(a/3*100)), c=v>0?'pos':'neg', vv=(v>0?'+':'−')+(Math.round(a*10)/10).toFixed(1).replace('.',',');
+  return '<div class="divrow"><div class="dl">'+esc(l)+'</div><div class="divtrack"><div class="divbar '+c+'" style="width:'+(pct/2)+'%"></div></div><div class="divval '+c+'">'+vv+'</div></div>'; }
+function scChart(d){ var S=d&&d.score, P=S&&S.parts; if(!P) return null; var rows=[], zero=[], sum=0;
+  Object.keys(SC_NAMES).forEach(function(k){ var v=+P[k]||0; sum+=v; if(Math.abs(v)<0.05) zero.push(SC_NAMES[k]); else rows.push([SC_NAMES[k],v]); });
+  rows.sort(function(a,b){ return Math.abs(b[1])-Math.abs(a[1]); });
+  var corr=(+S.raw||0)-sum; if(Math.abs(corr)>=0.05) rows.push(["Поправка на твій звичайний день",corr]);
+  return '<div class="divchart">'+rows.map(function(r){ return scRow(r[0],r[1]); }).join('')+(zero.length?'<div class="divzero">'+"без впливу: "+esc(zero.join(', '))+'</div>':'')+'</div>'; }
+W3.scChart=scChart;
+var _openPanelZ=openPanel;
+openPanel=function(title,kind,col,txt){
+  var s=String(txt==null?'':txt);
+  try{ if(kind==="як складений"&&s.indexOf('<div class="divchart">')>=0){ var c=scChart(DATA[selKey]);
+    if(c){ var i=s.indexOf('<div class="divchart">'), j=s.indexOf('</div><b>',i); if(j>i) s=s.slice(0,i)+c+s.slice(j+6); } } }catch(e){}
+  return _openPanelZ.call(this,title,kind,col,s);
+};
+window.openPanel=openPanel;
 
 /* ================================================================ «Открытие карты» v3 (чат «Открытие карты 2», 14.10.2026)
    Одна реализация для приложения (make_v12.py вшивает после orb.js, заменяет rvRun) и для тестовой страницы
