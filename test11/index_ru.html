@@ -6275,7 +6275,7 @@ if(agn()&&AGN.ready&&AGN.ready.then) AGN.ready.then(afterBridge,afterBridge);
    после первого кадра; (2) центр ленты ставит ResizeObserver после естественной раскладки кадра, без чтения offsetLeft в коде
    отрисовки (принудительная раскладка); (3) контекст года (365 баллов) до первого кадра берётся из сохранённого, сам расчёт —
    после первого кадра частями по месяцу; разошлось — сохраняем новый и перерисовываем. Тексты и расчёт не меняются. */
-var AG_BUILD='82722b914c53';                     // make_v12: хэш страницы — другая сборка = другой ключ сохранённого контекста
+var AG_BUILD='20452c52661e';                     // make_v12: хэш страницы — другая сборка = другой ключ сохранённого контекста
 var _aff=[], _affDone=false;
 function afterFirstFrame(fn){ if(_affDone){ setTimeout(fn,0); return; } _aff.push(fn); }
 W3.afterFirstFrame=afterFirstFrame;
@@ -7281,7 +7281,7 @@ function shareCanvas(o){
   return cv;
 }
 function shareCard(o){
-  var cv=shareCanvas(o), text=o.text||'';
+  var cv=o.canvas||shareCanvas(o), text=o.text||'';
   var done=function(msg){ if(msg&&W3.tipShow) W3.tipShow(msg); };
   try{ var A=agn(); if(A&&A.share) return A.share({canvas:cv,title:o.title||'Astrogramm',text:text,file:'astrogramm.png'}).then(function(r){ done(r&&r.saved?t(W15_T,'share_saved','Картинка сохранена.'):''); }); }catch(e){}
   cv.toBlob(function(bl){
@@ -9694,12 +9694,15 @@ orbPeopleTop=function(){ var r=_pplTopInv.apply(this,arguments);
 function invHeroSrc(p){ try{ var m=orbMedal(p), ck=m.animal&&m.seal?nmCharKey(m.animal,m.seal):null; return {src:ck?HZ_ILL+'name/cut/'+ck+'.webp':(m.animal?illoSrc(m.animal):''), name:m.name||'', motto:m.motto||''}; }catch(e){ return {src:'',name:'',motto:''}; } }
 function pairHero(el,a,b){
   if(!el||el.querySelector('.prhero')) return;
-  var A1=invHeroSrc(a), B1=invHeroSrc(b), heads=[].slice.call(el.querySelectorAll('details.agp-card .agp-hh')).slice(0,3).map(function(x){ return x.textContent; });
+  var A1=invHeroSrc(a), B1=invHeroSrc(b), HH=[].slice.call(el.querySelectorAll('details.agp-card')).map(function(c,i){ var x=c.querySelector('.agp-hh'); return {i:i,t:x?x.textContent:''}; }).filter(function(x){ return x.t; });
+  // «другой / інший» в отрыве от карточки непонятно кто — такие заголовки ставим последними (проверка 22.12)
+  HH=HH.filter(function(x){ return !/\u0434\u0440\u0443\u0433(\u043e\u0439|\u043e\u0433\u043e|\u043e\u043c\u0443|\u0438\u043c|\u043e\u043c)|\u0456\u043d\u0448/i.test(x.t); }).concat(HH.filter(function(x){ return /\u0434\u0440\u0443\u0433(\u043e\u0439|\u043e\u0433\u043e|\u043e\u043c\u0443|\u0438\u043c|\u043e\u043c)|\u0456\u043d\u0448/i.test(x.t); })).slice(0,3);
+  var heads=HH.map(function(x){ return x.t; });
   var h='<div class="prhero"><div class="prstage"><div class="prglow"></div>'
     +'<figure class="prp pra">'+(A1.src?'<img src="'+A1.src+'" alt="" decoding="async" onerror="this.remove()">':'')+'<figcaption><b>'+esc('Ты')+'</b><small>'+esc(A1.name)+'</small>'+(A1.motto?'<em>'+esc(A1.motto)+'</em>':'')+'</figcaption></figure>'
     +'<div class="prlink" aria-hidden="true"><i></i><span>✦</span><i></i></div>'
     +'<figure class="prp prb">'+(B1.src?'<img src="'+B1.src+'" alt="" decoding="async" onerror="this.remove()">':'')+'<figcaption><b>'+esc(b.n||'')+'</b><small>'+esc(B1.name)+'</small>'+(B1.motto?'<em>'+esc(B1.motto)+'</em>':'')+'</figcaption></figure></div>'
-    +(heads.length?'<div class="prbonds"><div class="prcap">Главное между вами</div>'+heads.map(function(t,i){ return '<button class="prbond" type="button" data-prb="'+i+'"><span>'+(i+1)+'</span>'+esc(t)+'</button>'; }).join('')+'</div>':'')
+    +(heads.length?'<div class="prbonds"><div class="prcap">Главное между вами</div>'+heads.map(function(t,i){ return '<button class="prbond" type="button" data-prb="'+HH[i].i+'"><span>'+(i+1)+'</span>'+esc(t)+'</button>'; }).join('')+'</div>':'')
     +'<div class="prbtns"><button class="prshare" type="button" data-prshare="1">Поделиться нашей парой</button><button class="prinv" type="button" data-invite="1">Позвать ещё друга</button></div></div>';
   var h1=el.querySelector('.agp-h1'); if(h1) h1.insertAdjacentHTML('afterend',h); else el.insertAdjacentHTML('afterbegin',h);
   el.addEventListener('click',function(e){
@@ -9707,12 +9710,31 @@ function pairHero(el,a,b){
     if(bd){ var c=el.querySelectorAll('details.agp-card')[+bd.getAttribute('data-prb')]; if(c){ c.open=true; c.scrollIntoView({behavior:'smooth',block:'center'}); } return; }
     if(e.target.closest&&e.target.closest('[data-prshare]')){
       try{ var A=agn(); if(A&&A.events) A.events.log('pair_share',{}); }catch(e2){}
-      var img=null; try{ if(B1.src){ img=new Image(); img.src=B1.src; } }catch(e3){}
-      if(W3.shareCard) setTimeout(function(){ W3.shareCard({cap:'Наша совместимость', title:'Я и '+(b.n||''), lines:heads, img:img, text:'Посмотри, как совпадают наши карты — Astrogramm'}); },img&&!img.complete?250:0); }
+      if(W3.shareCard) W3.shareCard({canvas:pairCanvas(el,A1,B1,b.n||'',heads), title:'Я и '+(b.n||''), text:'Посмотри, как совпадают наши карты — Astrogramm'}); }
   });
   polish(el.querySelector('.prhero'));
 }
-W3.pairHero=pairHero;
+// картинка пары: оба героя, имена, девизы, главное (проверка 22.12: раньше был один герой и пустая половина)
+function pairCanvas(el,A1,B1,bn,heads){
+  var c=document.createElement('canvas'); c.width=1080; c.height=1350; var x=c.getContext('2d'), D="'Cormorant Garamond',Georgia,serif", F=getComputedStyle(document.body).fontFamily;
+  var g=x.createLinearGradient(0,0,0,1350); g.addColorStop(0,'#1d1338'); g.addColorStop(1,'#0a0718'); x.fillStyle=g; x.fillRect(0,0,1080,1350);
+  g=x.createRadialGradient(540,440,20,540,440,520); g.addColorStop(0,'rgba(230,199,122,.30)'); g.addColorStop(1,'rgba(230,199,122,0)'); x.fillStyle=g; x.fillRect(0,0,1080,1000);
+  x.strokeStyle='rgba(230,199,122,.55)'; x.lineWidth=2; x.strokeRect(40,40,1000,1270); x.textAlign='center';
+  x.fillStyle='#E6C77A'; x.font='600 32px '+F; x.fillText('A S T R O G R A M M',540,112);
+  function fit(s,font,max,size){ do{ x.font=font.replace('#',size); size-=2; }while(x.measureText(s).width>max&&size>20); }
+  function hero(sel,cx,flip,who,m){ var im=el.querySelector(sel+' img');
+    if(im&&im.naturalWidth){ var k=Math.min(430/im.naturalWidth,500/im.naturalHeight), w=im.naturalWidth*k, h=im.naturalHeight*k; x.save(); x.translate(cx,670-h); if(flip) x.scale(-1,1); try{ x.drawImage(im,-w/2,0,w,h); }catch(e){} x.restore(); }
+    x.fillStyle='#F6F1E6'; fit(who,'600 #px '+D,420,60); x.fillText(who,cx,745);
+    x.fillStyle='#C9A961'; fit(m.name,'500 #px '+F,430,32); x.fillText(m.name,cx,795);
+    if(m.motto){ x.fillStyle='#F6E2A3'; fit(m.motto,'italic 500 #px '+D,430,36); x.fillText(m.motto,cx,843); } }
+  hero('.pra',285,false,'Я',A1); hero('.prb',795,true,bn,B1);
+  x.fillStyle='#E6C77A'; x.font='400 54px '+F; x.fillText('✦',540,470);
+  x.strokeStyle='rgba(230,199,122,.4)'; x.beginPath(); x.moveTo(120,900); x.lineTo(960,900); x.stroke();
+  var y=965; heads.forEach(function(t){ x.fillStyle='#F6F1E6'; x.font='400 36px '+F; var L=[],l=''; t.split(' ').forEach(function(w){ if(x.measureText(l+' '+w).width>820&&l){ L.push(l); l=w; } else l=l?l+' '+w:w; }); L.push(l);
+    if(y+L.length*44>1235) return; L.forEach(function(q){ x.fillText(q,540,y); y+=44; }); y+=26; });
+  x.fillStyle='#9A8FBA'; x.font='400 28px '+F; x.fillText('Восемь систем в одной карте · Astrogramm',540,1278);
+  return c; }
+W3.pairHero=pairHero; W3.pairCanvas=pairCanvas;
 if(window.AGP4&&AGP4.openPair){ var _openPairH=AGP4.openPair; AGP4.openPair=function(a,b){ return _openPairH.apply(this,arguments).then(function(el){ try{ pairHero(el,a,b); }catch(e){} return el; }); }; }
 
 /* ==== 1.1: утренние подсказки в веб-версии (Саша 21.12 «делай пуш-уведомления») ====
