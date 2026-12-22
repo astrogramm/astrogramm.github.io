@@ -1525,6 +1525,12 @@ html.ui4:not(.h4now) #s-me > .h4{display:none!important}
 html:not(.h4now) #h4-jrn{display:none}
 #s-me details.h4jrn{margin:12px 16px 0}
 #s-me details.h4jrn summary small{display:block;font-size:12px;color:#B7AECD;font-weight:400;margin-top:2px}
+/* проверка 22.12: кнопка сторис закрывала голову у 172 персонажей из 240 — теперь под картинкой, во всю ширину */
+.h4 .h4stage{margin-bottom:62px}
+.h4 .h4story{top:calc(100% + 8px);left:0;right:0;justify-content:center;font-size:14px}
+/* проверка 22.12: кнопки не наследуют шрифт страницы — на телефоне были системным */
+.invbtn,.invask button,.invban button,.h4cal,.h4tolink,.prhero button,#h4-jrn button,.calask button,button.ag-lang-start{font-family:var(--font-body)}
+.prp figcaption em{display:block;font:italic 500 14px/1.2 'Cormorant Garamond',Georgia,serif;color:#E6C77A;margin-top:3px}
 </style>
 </head><body>
 <div class="stars" id="st"></div>
@@ -6301,7 +6307,7 @@ if(agn()&&AGN.ready&&AGN.ready.then) AGN.ready.then(afterBridge,afterBridge);
    после первого кадра; (2) центр ленты ставит ResizeObserver после естественной раскладки кадра, без чтения offsetLeft в коде
    отрисовки (принудительная раскладка); (3) контекст года (365 баллов) до первого кадра берётся из сохранённого, сам расчёт —
    после первого кадра частями по месяцу; разошлось — сохраняем новый и перерисовываем. Тексты и расчёт не меняются. */
-var AG_BUILD='9ce18c1ed850';                     // make_v12: хэш страницы — другая сборка = другой ключ сохранённого контекста
+var AG_BUILD='82722b914c53';                     // make_v12: хэш страницы — другая сборка = другой ключ сохранённого контекста
 var _aff=[], _affDone=false;
 function afterFirstFrame(fn){ if(_affDone){ setTimeout(fn,0); return; } _aff.push(fn); }
 W3.afterFirstFrame=afterFirstFrame;
@@ -9717,14 +9723,14 @@ orbPeopleTop=function(){ var r=_pplTopInv.apply(this,arguments);
 
 /* ==== 1.1: красивый верх экрана «Вы вдвоём»: два героя карты друг напротив друга, золотая связь, имена,
    три главные связки (заголовки карточек пары — тот же банк duo_*), «Поделиться нашей парой» и «Позвать ещё друга» ==== */
-function invHeroSrc(p){ try{ var m=orbMedal(p), ck=m.animal&&m.seal?nmCharKey(m.animal,m.seal):null; return {src:ck?HZ_ILL+'name/cut/'+ck+'.webp':(m.animal?illoSrc(m.animal):''), name:m.name||''}; }catch(e){ return {src:'',name:''}; } }
+function invHeroSrc(p){ try{ var m=orbMedal(p), ck=m.animal&&m.seal?nmCharKey(m.animal,m.seal):null; return {src:ck?HZ_ILL+'name/cut/'+ck+'.webp':(m.animal?illoSrc(m.animal):''), name:m.name||'', motto:m.motto||''}; }catch(e){ return {src:'',name:'',motto:''}; } }
 function pairHero(el,a,b){
   if(!el||el.querySelector('.prhero')) return;
   var A1=invHeroSrc(a), B1=invHeroSrc(b), heads=[].slice.call(el.querySelectorAll('details.agp-card .agp-hh')).slice(0,3).map(function(x){ return x.textContent; });
   var h='<div class="prhero"><div class="prstage"><div class="prglow"></div>'
-    +'<figure class="prp pra">'+(A1.src?'<img src="'+A1.src+'" alt="" decoding="async" onerror="this.remove()">':'')+'<figcaption><b>'+esc("Ти")+'</b><small>'+esc(A1.name)+'</small></figcaption></figure>'
+    +'<figure class="prp pra">'+(A1.src?'<img src="'+A1.src+'" alt="" decoding="async" onerror="this.remove()">':'')+'<figcaption><b>'+esc("Ти")+'</b><small>'+esc(A1.name)+'</small>'+(A1.motto?'<em>'+esc(A1.motto)+'</em>':'')+'</figcaption></figure>'
     +'<div class="prlink" aria-hidden="true"><i></i><span>✦</span><i></i></div>'
-    +'<figure class="prp prb">'+(B1.src?'<img src="'+B1.src+'" alt="" decoding="async" onerror="this.remove()">':'')+'<figcaption><b>'+esc(b.n||'')+'</b><small>'+esc(B1.name)+'</small></figcaption></figure></div>'
+    +'<figure class="prp prb">'+(B1.src?'<img src="'+B1.src+'" alt="" decoding="async" onerror="this.remove()">':'')+'<figcaption><b>'+esc(b.n||'')+'</b><small>'+esc(B1.name)+'</small>'+(B1.motto?'<em>'+esc(B1.motto)+'</em>':'')+'</figcaption></figure></div>'
     +(heads.length?"<div class=\"prbonds\"><div class=\"prcap\">Головне між вами</div>"+heads.map(function(t,i){ return '<button class="prbond" type="button" data-prb="'+i+'"><span>'+(i+1)+'</span>'+esc(t)+'</button>'; }).join('')+'</div>':'')
     +"<div class=\"prbtns\"><button class=\"prshare\" type=\"button\" data-prshare=\"1\">Поділитися нашою парою</button><button class=\"prinv\" type=\"button\" data-invite=\"1\">Покликати ще друга</button></div></div>";
   var h1=el.querySelector('.agp-h1'); if(h1) h1.insertAdjacentHTML('afterend',h); else el.insertAdjacentHTML('afterbegin',h);
