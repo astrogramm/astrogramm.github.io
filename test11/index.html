@@ -855,7 +855,7 @@ details.w3footd[open] .pcmore{display:none}
 .w3pro,.w3jrn{margin-top:12px}
 .w3proh{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#C9A961;margin:14px 0 6px}
 .w3propane{display:block}
-.why12[open] .why12:not([open])>summary::after{content:"+"}
+.why12[open] .why12:not([open])>summary::after,.why12[open]>.why12i:not([open])>summary::after{content:"+"}
 .why12.w3pro>summary,.why12.w3jrn>summary{font-size:15px!important}
 /* обзор 19.12 №15: у карточек-раскрытий («Из чего собран день», «Ещё о дне» и вложенные) — внутренний отступ 16 px,
    текст не прилипает к рамке, «+ / −» не висит на правой рамке */
@@ -1531,6 +1531,8 @@ html:not(.h4now) #h4-jrn{display:none}
 /* проверка 22.12: кнопки не наследуют шрифт страницы — на телефоне были системным */
 .invbtn,.invask button,.invban button,.h4cal,.h4tolink,.prhero button,#h4-jrn button,.calask button,button.ag-lang-start{font-family:var(--font-body)}
 .prp figcaption em{display:block;font:italic 500 14px/1.2 'Cormorant Garamond',Georgia,serif;color:#E6C77A;margin-top:3px}
+.h4ov .h4share{font-family:var(--font-body)}
+.h4ov p::first-letter{text-transform:uppercase}
 </style>
 </head><body>
 <div class="stars" id="st"></div>
@@ -6307,7 +6309,7 @@ if(agn()&&AGN.ready&&AGN.ready.then) AGN.ready.then(afterBridge,afterBridge);
    после первого кадра; (2) центр ленты ставит ResizeObserver после естественной раскладки кадра, без чтения offsetLeft в коде
    отрисовки (принудительная раскладка); (3) контекст года (365 баллов) до первого кадра берётся из сохранённого, сам расчёт —
    после первого кадра частями по месяцу; разошлось — сохраняем новый и перерисовываем. Тексты и расчёт не меняются. */
-var AG_BUILD='20452c52661e';                     // make_v12: хэш страницы — другая сборка = другой ключ сохранённого контекста
+var AG_BUILD='a1279524ed3c';                     // make_v12: хэш страницы — другая сборка = другой ключ сохранённого контекста
 var _aff=[], _affDone=false;
 function afterFirstFrame(fn){ if(_affDone){ setTimeout(fn,0); return; } _aff.push(fn); }
 W3.afterFirstFrame=afterFirstFrame;
@@ -9906,6 +9908,9 @@ document.addEventListener('click',function(e){ var b=e.target.closest&&e.target.
 var _h4rtJ=renderToday; renderToday=function(){ var r=_h4rtJ.apply(this,arguments); h4JrnPlace(); return r; };
 var _h4rmJ=renderMe; renderMe=function(){ var r=_h4rmJ.apply(this,arguments); h4JrnPlace(); return r; };
 W3.h4JrnPlace=h4JrnPlace;
+// «почему так ›» ведёт сразу к объяснению балла (проверка 22.12: раньше открывался верх календаря, объяснение — на экран ниже и закрыто)
+document.addEventListener('click',function(e){ var b=e.target.closest&&e.target.closest('.h4why'); if(!b) return;
+  setTimeout(function(){ var d=$('t-why'); if(!d) return; d.open=true; window.scrollTo(0,Math.max(0,d.getBoundingClientRect().top+window.scrollY-24)); },380); });
 
 /* ---------------------------------------------------------------- 16. старт */
 // каталог городов движка — рядом со страницей (geo/cities.json); без него — запасной список 32 городов
