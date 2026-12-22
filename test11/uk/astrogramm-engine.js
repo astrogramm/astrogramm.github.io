@@ -809,7 +809,7 @@ const NAME_ACTION = ["Починаєш з нуля те, чого ще не бу
 const NAME_SEAL_CORE = ["Червоний Дракон", "Білий Вітер", "Синя Ніч", "Жовте Зерно", "Червоний Змій", "Білий Сполучник Світів", "Синя Рука", "Жовта Зірка", "Червоний Місяць", "Білий Пес", "Синя Мавпа", "Жовта Людина", "Червоний Небесний Мандрівник", "Білий Чарівник", "Синій Орел", "Жовтий Воїн", "Червона Земля", "Біле Дзеркало", "Синя Буря", "Жовте Сонце"];   // core spelling (chart.py SEALS, in parentheses)
 const NAME_PIC = ["branch_zi", "branch_chou", "branch_yin", "branch_mao", "branch_chen", "branch_si", "branch_wu", "branch_wei", "branch_shen", "branch_you", "branch_xu", "branch_hai"];
 const NAME_STEM_IMAGE = {"甲": "Дуб", "乙": "Лоза", "丙": "Сонце", "丁": "Свічка", "戊": "Гора", "己": "Поле", "庚": "Меч", "辛": "Коштовність", "壬": "Океан", "癸": "Дощ"};   // motto (owner 21.12): image of the day stem
-const NAME_LP_VERB = {"1": "веде", "2": "єднає", "3": "надихає", "4": "будує", "5": "відкриває нове", "6": "береже", "7": "шукає суть", "8": "досягає", "9": "ділиться", "11": "освітлює шлях", "22": "втілює", "33": "підтримує"};   // + what the person does by the life-path number
+const NAME_LP_VERB = {"1": "веде", "2": "єднає", "3": "надихає", "4": "будує", "5": "відкриває нове", "6": "береже", "7": "шукає суть", "8": "досягає свого", "9": "ділиться", "11": "освітлює шлях", "22": "втілює", "33": "підтримує"};   // + what the person does by the life-path number
 
 /** Chart name: dayPillar = '戊寅' (stem + branch), kin 1..260 (Dreamspell), sunSign — tropical sign of the Sun or null, lifePath — numerology life path. */
 function chartName(dayPillar, kin, sunSign, lifePath) {
