@@ -1533,6 +1533,11 @@ html:not(.h4now) #h4-jrn{display:none}
 .prp figcaption em{display:block;font:italic 500 14px/1.2 'Cormorant Garamond',Georgia,serif;color:#E6C77A;margin-top:3px}
 .h4ov .h4share{font-family:var(--font-body)}
 .h4ov p::first-letter{text-transform:uppercase}
+.h4obmore{margin:4px 0 14px;text-align:center}
+.h4obmore summary{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;color:#E6C77A;font-size:14px;cursor:pointer;list-style:none}
+.h4obmore summary::-webkit-details-marker{display:none}
+.h4obmore summary::after{content:'+';margin-left:8px}.h4obmore[open] summary::after{content:'–'}
+.h4obmore p{font-size:13.5px;line-height:1.45;color:#B7AECD;margin:0}
 </style>
 </head><body>
 <div class="stars" id="st"></div>
@@ -6309,7 +6314,7 @@ if(agn()&&AGN.ready&&AGN.ready.then) AGN.ready.then(afterBridge,afterBridge);
    после первого кадра; (2) центр ленты ставит ResizeObserver после естественной раскладки кадра, без чтения offsetLeft в коде
    отрисовки (принудительная раскладка); (3) контекст года (365 баллов) до первого кадра берётся из сохранённого, сам расчёт —
    после первого кадра частями по месяцу; разошлось — сохраняем новый и перерисовываем. Тексты и расчёт не меняются. */
-var AG_BUILD='a1279524ed3c';                     // make_v12: хэш страницы — другая сборка = другой ключ сохранённого контекста
+var AG_BUILD='d8ee32a448c9';                     // make_v12: хэш страницы — другая сборка = другой ключ сохранённого контекста
 var _aff=[], _affDone=false;
 function afterFirstFrame(fn){ if(_affDone){ setTimeout(fn,0); return; } _aff.push(fn); }
 W3.afterFirstFrame=afterFirstFrame;
@@ -8447,7 +8452,7 @@ function orbLevel(){
   if(ORB.level==='me'){
     var st=(PU.steps||[]);
     return {key:'me', where:"Ти цілком", count:"5 розділів", back:true,
-      center:{html:orbMedalHTML(m,140), label:m.name||"Ти цілком"},
+      center:{html:orbMedalHTML(m,140), label:''},   // имя стоит заголовком ниже: в кольце из 5 его края закрывали нижние кружки (22.12)
       items:ORB_STEPS.map(function(s){ return {label:s.t, img:orbStepImg(s.n,m), step:s.n, aria:(st[s.n-1]||{}).title||s.t}; }),
       title:m.name||"Ти цілком", sub:m.sub, lead:(m.act?m.act+' ':'')+"Хто ти, що тебе заряджає, на що можна спертися, де тягне в дві сторони і який зараз час. Натисни на коло або рядок нижче — відкриється розділ; унизу розділу — перехід до сусідніх."};
   }
@@ -8475,7 +8480,7 @@ function orbDraw(stage,L,bloom){
   var g=orbGeo(stage), n=L.items.length, ns=orbNodeSize(n,g.W), cs=g.W*0.35;
   stage.insertAdjacentHTML('beforeend','<svg class="orbring" viewBox="0 0 '+g.W+' '+g.W+'" aria-hidden="true"><circle cx="'+g.c+'" cy="'+g.c+'" r="'+g.R+'" fill="none" stroke="rgba(184,156,255,.32)" stroke-width="1.2" stroke-dasharray="3 5"/></svg>');
   var c=document.createElement('button'); c.type='button'; c.className='orbctr'; c.id='orb-center';
-  c.setAttribute('aria-label',L.center.label+(L.center.go?" — відкрити":''));
+  c.setAttribute('aria-label',(L.center.label||L.title||'')+(L.center.go?" — відкрити":''));
   c.style.width=c.style.height=cs+'px'; c.style.transform='translate('+(g.c-cs/2)+'px,'+(g.c-cs/2)+'px)';
   c.innerHTML=L.center.html; if(!L.center.go){ c.style.cursor='default'; c.tabIndex=-1; }
   stage.appendChild(c);
@@ -9911,6 +9916,13 @@ W3.h4JrnPlace=h4JrnPlace;
 // «почему так ›» ведёт сразу к объяснению балла (проверка 22.12: раньше открывался верх календаря, объяснение — на экран ниже и закрыто)
 document.addEventListener('click',function(e){ var b=e.target.closest&&e.target.closest('.h4why'); if(!b) return;
   setTimeout(function(){ var d=$('t-why'); if(!d) return; d.open=true; window.scrollTo(0,Math.max(0,d.getBoundingClientRect().top+window.scrollY-24)); },380); });
+// шаг «Время рождения»: одна строка подсказки, подробности — под «Подробнее» (Саша 22.12)
+var _h4ob2=obRender;
+obRender=function(){ var r=_h4ob2.apply(this,arguments);
+  try{ var p=OB&&OB.step===2&&document.querySelector('#welcome p.w3sys'); if(p&&!p.classList.contains('h4short')){ var full=p.textContent;
+      p.classList.add('h4short'); p.textContent="Точний час є у виписці з пологового. Можна спитати в близьких.";
+      p.insertAdjacentHTML('afterend',"<details class=\"h4obmore\"><summary>Детальніше</summary><p>"+esc(full)+'</p></details>'); } }catch(e){}
+  return r; };
 
 /* ---------------------------------------------------------------- 16. старт */
 // каталог городов движка — рядом со страницей (geo/cities.json); без него — запасной список 32 городов
