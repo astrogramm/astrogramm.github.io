@@ -808,9 +808,11 @@ const NAME_ROLE = ["Витік", "Слово", "Сновидець", "Розкв
 const NAME_ACTION = ["Починаєш з нуля те, чого ще не було.", "Знаходиш слова для того, що важко сказати.", "Бачиш можливість заздалегідь і збираєш сили в тиші.", "Садиш ідею й терпляче доводиш її до плоду.", "Відчуваєш тілом, що правильно, і тримаєш свою межу.", "Знайомиш людей і зв’язуєш різні кола.", "Доводиш справу руками до результату, який можна помацати.", "Робиш красиво те, за що берешся.", "Оновлюєш звичне й відчуваєш настрій людей.", "Залишаєшся поруч, коли важко, і тримаєш обіцянки.", "Перетворюєш важке на гру й знаходиш неочевидний вихід.", "Робиш свій вибір і вмієш його пояснити.", "Прокладаєш шлях там, де дороги ще немає, і розповідаєш про нього.", "Дієш тихо й без зайвих рухів.", "Бачиш картину цілком, відійшовши на крок.", "Ставиш чесні запитання й ідеш до відповіді.", "Помічаєш збіги й обираєш курс за ними.", "Називаєш чесно й дбайливо те, що бачиш.", "Струшуєш застояне й запускаєш зміни.", "Ділишся світлом рівно й щедро."];
 const NAME_SEAL_CORE = ["Червоний Дракон", "Білий Вітер", "Синя Ніч", "Жовте Зерно", "Червоний Змій", "Білий Сполучник Світів", "Синя Рука", "Жовта Зірка", "Червоний Місяць", "Білий Пес", "Синя Мавпа", "Жовта Людина", "Червоний Небесний Мандрівник", "Білий Чарівник", "Синій Орел", "Жовтий Воїн", "Червона Земля", "Біле Дзеркало", "Синя Буря", "Жовте Сонце"];   // core spelling (chart.py SEALS, in parentheses)
 const NAME_PIC = ["branch_zi", "branch_chou", "branch_yin", "branch_mao", "branch_chen", "branch_si", "branch_wu", "branch_wei", "branch_shen", "branch_you", "branch_xu", "branch_hai"];
+const NAME_STEM_IMAGE = {"甲": "Дуб", "乙": "Лоза", "丙": "Сонце", "丁": "Свічка", "戊": "Гора", "己": "Поле", "庚": "Меч", "辛": "Коштовність", "壬": "Океан", "癸": "Дощ"};   // motto (owner 21.12): image of the day stem
+const NAME_LP_VERB = {"1": "веде", "2": "єднає", "3": "надихає", "4": "будує", "5": "відкриває нове", "6": "береже", "7": "шукає суть", "8": "досягає свого", "9": "ділиться", "11": "освітлює шлях", "22": "втілює", "33": "підтримує"};   // + what the person does by the life-path number
 
-/** Chart name: dayPillar = '戊寅' (stem + branch), kin 1..260 (Dreamspell), sunSign — tropical sign of the Sun or null. */
-function chartName(dayPillar, kin, sunSign) {
+/** Chart name: dayPillar = '戊寅' (stem + branch), kin 1..260 (Dreamspell), sunSign — tropical sign of the Sun or null, lifePath — numerology life path. */
+function chartName(dayPillar, kin, sunSign, lifePath) {
   const stem = dayPillar[0], branch = dayPillar[1];
   const bi = NAME_BRANCHES.indexOf(branch);
   const animal = NAME_ANIMALS[bi];
@@ -821,7 +823,7 @@ function chartName(dayPillar, kin, sunSign) {
   const plain = sp >= 0 ? seal.slice(sp + 1) : seal;   // without the colour word
   let sub = `${adj} ${animal} · ${plain}`;
   if (sunSign) sub += ` · ${sunSign}`;
-  return {
+  const out = {
     "ім’я": `${animal}-${role}`,
     "підпис": sub,
     "дія": NAME_ACTION[sealNo - 1],
@@ -830,6 +832,9 @@ function chartName(dayPillar, kin, sunSign) {
     "печатка": seal, "номер печатки": sealNo, "роль печатки": role,
     'картинки': { "тварина": NAME_PIC[bi], "печатка": 'seal_' + String(sealNo).padStart(2, '0') },
   };
+  const img = NAME_STEM_IMAGE[stem], verb = lifePath != null ? NAME_LP_VERB[String(lifePath)] : null;
+  if (img && verb) out["девіз"] = `${img}, що ${verb}`;   // = ext_name.motto_of
+  return out;
 }
 
 // ---- time-zone transitions (engine/data/tz.json, built by engine/tools/make_tz.py) ----
@@ -1074,7 +1079,7 @@ export function chartJson(input) {
     tzolkin: kin,
     gua: guaCore(p.solarYear, !male),
     sky,
-    "ім’я карти": chartName(p.day, kin.kin, natal.planets["Сонце"].sign),   // = core key res['имя карты'] (ext_name.py)
+    "ім’я карти": chartName(p.day, kin.kin, natal.planets["Сонце"].sign, numerology.life_path),   // = core key res['имя карты'] (ext_name.py)
     borders,
   };
 }

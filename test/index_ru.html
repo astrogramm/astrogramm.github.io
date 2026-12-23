@@ -855,7 +855,7 @@ details.w3footd[open] .pcmore{display:none}
 .w3pro,.w3jrn{margin-top:12px}
 .w3proh{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#C9A961;margin:14px 0 6px}
 .w3propane{display:block}
-.why12[open] .why12:not([open])>summary::after{content:"+"}
+.why12[open] .why12:not([open])>summary::after,.why12[open]>.why12i:not([open])>summary::after{content:"+"}
 .why12.w3pro>summary,.why12.w3jrn>summary{font-size:15px!important}
 /* обзор 19.12 №15: у карточек-раскрытий («Из чего собран день», «Ещё о дне» и вложенные) — внутренний отступ 16 px,
    текст не прилипает к рамке, «+ / −» не висит на правой рамке */
@@ -6139,7 +6139,7 @@ if(agn()&&AGN.ready&&AGN.ready.then) AGN.ready.then(afterBridge,afterBridge);
    после первого кадра; (2) центр ленты ставит ResizeObserver после естественной раскладки кадра, без чтения offsetLeft в коде
    отрисовки (принудительная раскладка); (3) контекст года (365 баллов) до первого кадра берётся из сохранённого, сам расчёт —
    после первого кадра частями по месяцу; разошлось — сохраняем новый и перерисовываем. Тексты и расчёт не меняются. */
-var AG_BUILD='912084198fac';                     // make_v12: хэш страницы — другая сборка = другой ключ сохранённого контекста
+var AG_BUILD='e4a33f857f57';                     // make_v12: хэш страницы — другая сборка = другой ключ сохранённого контекста
 var _aff=[], _affDone=false;
 function afterFirstFrame(fn){ if(_affDone){ setTimeout(fn,0); return; } _aff.push(fn); }
 W3.afterFirstFrame=afterFirstFrame;
@@ -8013,6 +8013,15 @@ function moreTidy(){ var m=$('t-more'); if(!m||m.getAttribute('data-tidy')) retu
 W3.moreTidy=moreTidy;
 var _renderTodayMore=renderToday; renderToday=function(){ var r=_renderTodayMore.apply(this,arguments); try{ moreTidy(); }catch(e){} return r; };
 window.renderToday=renderToday;
+/* Смена дня при открытом приложении (штаб 21.12): todayKey считается один раз при загрузке. Если приложение свернули вечером
+   и открыли утром, «сегодня» оставалось вчерашним: балл, часы, сверка. Когда приложение снова на экране (или раз в минуту,
+   пока ничего не вводится) и календарный день сменился — страница перезагружается, всё считается на новый день. */
+function dayRolled(){ try{ return keyFromDate(new Date())!==todayKey; }catch(e){ return false; } }
+function dayRollReload(){ if(!dayRolled()) return false; try{ var a=document.activeElement; if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return false; }catch(e){} try{ location.reload(); }catch(e){} return true; }
+W3.dayRolled=dayRolled;
+document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible') dayRollReload(); });
+window.addEventListener('pageshow',function(){ dayRollReload(); });
+setInterval(function(){ if(document.visibilityState!=='hidden') dayRollReload(); },60000);
 
 /* ================================================================ «Открытие карты» v3 (чат «Открытие карты 2», 14.10.2026)
    Одна реализация для приложения (make_v12.py вшивает после orb.js, заменяет rvRun) и для тестовой страницы
@@ -8268,7 +8277,7 @@ function orbLevel(){
   if(ORB.level==='me'){
     var st=(PU.steps||[]);
     return {key:'me', where:'Ты целиком', count:'5 разделов', back:true,
-      center:{html:orbMedalHTML(m,140), label:m.name||'Ты целиком'},
+      center:{html:orbMedalHTML(m,140), label:''},   // имя стоит заголовком ниже: в кольце из 5 его края закрывали нижние кружки (22.12)
       items:ORB_STEPS.map(function(s){ return {label:s.t, img:orbStepImg(s.n,m), step:s.n, aria:(st[s.n-1]||{}).title||s.t}; }),
       title:m.name||'Ты целиком', sub:m.sub, lead:(m.act?m.act+' ':'')+'Кто ты, что тебя заряжает, на что можно опереться, где тянет в две стороны и какое сейчас время. Нажми на круг или строку ниже — откроется раздел; внизу раздела — переход к соседним.'};
   }
@@ -8296,7 +8305,7 @@ function orbDraw(stage,L,bloom){
   var g=orbGeo(stage), n=L.items.length, ns=orbNodeSize(n,g.W), cs=g.W*0.35;
   stage.insertAdjacentHTML('beforeend','<svg class="orbring" viewBox="0 0 '+g.W+' '+g.W+'" aria-hidden="true"><circle cx="'+g.c+'" cy="'+g.c+'" r="'+g.R+'" fill="none" stroke="rgba(184,156,255,.32)" stroke-width="1.2" stroke-dasharray="3 5"/></svg>');
   var c=document.createElement('button'); c.type='button'; c.className='orbctr'; c.id='orb-center';
-  c.setAttribute('aria-label',L.center.label+(L.center.go?' — открыть':''));
+  c.setAttribute('aria-label',(L.center.label||L.title||'')+(L.center.go?' — открыть':''));
   c.style.width=c.style.height=cs+'px'; c.style.transform='translate('+(g.c-cs/2)+'px,'+(g.c-cs/2)+'px)';
   c.innerHTML=L.center.html; if(!L.center.go){ c.style.cursor='default'; c.tabIndex=-1; }
   stage.appendChild(c);
