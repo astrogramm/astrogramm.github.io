@@ -1538,6 +1538,30 @@ html:not(.h4now) #h4-jrn{display:none}
 .h4obmore summary::-webkit-details-marker{display:none}
 .h4obmore summary::after{content:'+';margin-left:8px}.h4obmore[open] summary::after{content:'–'}
 .h4obmore p{font-size:13.5px;line-height:1.45;color:#B7AECD;margin:0}
+/* ===== 24.12 · обход глазами нового человека ===== */
+/* вкладки: подпись видна у всех четырёх, а не только у открытой; под пилюлей — тень, чтобы текст страницы не спорил с ней */
+html.ui2 .orbtabs.h4tabs{gap:2px;padding:5px;box-shadow:0 26px 34px 26px rgba(11,7,26,.86),inset 0 0 0 1px rgba(184,156,255,.22)!important}
+.orbtabs.h4tabs .orbtab{flex-direction:column;gap:2px;width:78px;height:52px;padding:0 2px;font-size:11.5px;line-height:1.15;color:#B7AECD}
+.orbtabs.h4tabs .orbtab .tl{display:block;white-space:nowrap}
+.orbtabs.h4tabs .orbtab svg{width:21px;height:21px}
+@media(max-width:350px){.orbtabs.h4tabs .orbtab{width:70px;font-size:11px}}
+/* вырезанные герои: край картинки растворяется, а не обрублен по линейке */
+.h4char,.prp img{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 9%,#000 91%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 9%,#000 91%,transparent 100%)}
+/* карточки-раскрывашки в сфере и паре: текст не прилипает к краю плашки */
+html body .agp-scr details.agp-card{border:1px solid rgba(184,156,255,.2);border-radius:16px;padding:0 14px;margin:0 0 8px}
+html body .agp-scr details.agp-card>summary .agp-hh{font-size:17.5px;line-height:1.32}
+/* три группы связей пары */
+.agp-scr .agp-sec.agp-k-pull{color:#F2A6C4!important}.agp-scr .agp-sec.agp-k-ease{color:#8FE0A8!important}.agp-scr .agp-sec.agp-k-talk{color:#F2B56B!important}
+.agp-duog[data-kind="pull"] details.agp-card{border-left:3px solid #F2A6C4!important}.agp-duog[data-kind="ease"] details.agp-card{border-left:3px solid #8FE0A8!important}.agp-duog[data-kind="talk"] details.agp-card{border-left:3px solid #F2B56B!important}
+.prhero .prbond{display:block}.prbond .prk{display:block;height:auto;width:auto;background:none;border-radius:0;font:700 12px var(--font-body);letter-spacing:.04em;margin-bottom:2px}
+.prbond b{display:block;font-weight:500}
+.prbond[data-k="pull"] .prk{color:#F2A6C4}.prbond[data-k="ease"] .prk{color:#8FE0A8}.prbond[data-k="talk"] .prk{color:#F2B56B}
+/* сферы пары: видно, что строка нажимается */
+.agp-scr .agp-row[data-psph]{padding:6px 4px}.agp-scr .agp-row[data-psph]::after{content:'›';color:#E6C77A;font-size:20px;line-height:1}
+/* переключатель уведомления вместо серого квадрата браузера */
+.pplnf input[type=checkbox]{-webkit-appearance:none;appearance:none;flex:none;width:50px;height:30px;margin:0;border-radius:15px;background:#3A3157;position:relative;transition:background .2s;cursor:pointer}
+.pplnf input[type=checkbox]::after{content:'';position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#F6F1E6;transition:transform .2s}
+.pplnf input[type=checkbox]:checked{background:#5FBF7E}.pplnf input[type=checkbox]:checked::after{transform:translateX(20px)}
 </style>
 </head><body>
 <div class="stars" id="st"></div>
@@ -6282,7 +6306,7 @@ if(agn()&&AGN.ready&&AGN.ready.then) AGN.ready.then(afterBridge,afterBridge);
    после первого кадра; (2) центр ленты ставит ResizeObserver после естественной раскладки кадра, без чтения offsetLeft в коде
    отрисовки (принудительная раскладка); (3) контекст года (365 баллов) до первого кадра берётся из сохранённого, сам расчёт —
    после первого кадра частями по месяцу; разошлось — сохраняем новый и перерисовываем. Тексты и расчёт не меняются. */
-var AG_BUILD='b567eefaf677';                     // make_v12: хэш страницы — другая сборка = другой ключ сохранённого контекста
+var AG_BUILD='77d0a397d9f0';                     // make_v12: хэш страницы — другая сборка = другой ключ сохранённого контекста
 var _aff=[], _affDone=false;
 function afterFirstFrame(fn){ if(_affDone){ setTimeout(fn,0); return; } _aff.push(fn); }
 W3.afterFirstFrame=afterFirstFrame;
@@ -9701,17 +9725,21 @@ orbPeopleTop=function(){ var r=_pplTopInv.apply(this,arguments);
 function invHeroSrc(p){ try{ var m=orbMedal(p), ck=m.animal&&m.seal?nmCharKey(m.animal,m.seal):null; return {src:ck?HZ_ILL+'name/cut/'+ck+'.webp':(m.animal?illoSrc(m.animal):''), name:m.name||'', motto:m.motto||''}; }catch(e){ return {src:'',name:'',motto:''}; } }
 function pairHero(el,a,b){
   if(!el||el.querySelector('.prhero')) return;
-  var A1=invHeroSrc(a), B1=invHeroSrc(b), HH=[].slice.call(el.querySelectorAll('details.agp-card')).map(function(c,i){ var x=c.querySelector('.agp-hh'); return {i:i,t:x?x.textContent:''}; }).filter(function(x){ return x.t; });
+  var A1=invHeroSrc(a), B1=invHeroSrc(b), HH=[].slice.call(el.querySelectorAll('details.agp-card')).map(function(c,i){ var x=c.querySelector('.agp-hh'); var g=c.closest('[data-kind]'); return {i:i,t:x?x.textContent:'',k:g?g.getAttribute('data-kind'):''}; }).filter(function(x){ return x.t; });
   // «другой / інший» в отрыве от карточки непонятно кто — такие заголовки ставим последними (проверка 22.12)
   // порядок: понятные связки → «другой / інший» → термины («цветок персика», «благородный человек» есть почти у каждой пары и ничего не говорят без карточки; 22.12)
   var hhRank=function(s){ return /\u043f\u0435\u0440\u0441\u0438\u043a|\u0431\u043b\u0430\u0433\u043e\u0440\u043e\u0434\u043d|\u0448\u043b\u044f\u0445\u0435\u0442\u043d/i.test(s)?2:/\u0434\u0440\u0443\u0433(\u043e\u0439|\u043e\u0433\u043e|\u043e\u043c\u0443|\u0438\u043c|\u043e\u043c)|\u0456\u043d\u0448/i.test(s)?1:0; };
-  HH=HH.map(function(x,k){ x.r=hhRank(x.t)*100+k; return x; }).sort(function(a,b){ return a.r-b.r; }).slice(0,3);
+  HH=HH.map(function(x,k){ x.r=hhRank(x.t)*100+k; return x; }).sort(function(a,b){ return a.r-b.r; });
+  // 24.12: по одной связке из каждой группы — притягивает / легко / договариваться; пустую группу добирает следующая по порядку
+  var pick=['pull','ease','talk'].map(function(k){ return HH.filter(function(x){ return x.k===k; })[0]; }).filter(Boolean);
+  HH.forEach(function(x){ if(pick.length<3&&pick.indexOf(x)<0) pick.push(x); }); HH=pick;
+  var KL={pull:'притягивает',ease:'легко',talk:'договариваться'};
   var heads=HH.map(function(x){ return x.t; });
   var h='<div class="prhero"><div class="prstage"><div class="prglow"></div>'
     +'<figure class="prp pra">'+(A1.src?'<img src="'+A1.src+'" alt="" decoding="async" onerror="this.remove()">':'')+'<figcaption><b>'+esc('Ты')+'</b><small>'+esc(A1.name)+'</small>'+(A1.motto?'<em>'+esc(A1.motto)+'</em>':'')+'</figcaption></figure>'
     +'<div class="prlink" aria-hidden="true"><i></i><span>✦</span><i></i></div>'
     +'<figure class="prp prb">'+(B1.src?'<img src="'+B1.src+'" alt="" decoding="async" onerror="this.remove()">':'')+'<figcaption><b>'+esc(b.n||'')+'</b><small>'+esc(B1.name)+'</small>'+(B1.motto?'<em>'+esc(B1.motto)+'</em>':'')+'</figcaption></figure></div>'
-    +(heads.length?'<div class="prbonds"><div class="prcap">Главное между вами</div>'+heads.map(function(t,i){ return '<button class="prbond" type="button" data-prb="'+HH[i].i+'"><span>'+(i+1)+'</span>'+esc(t)+'</button>'; }).join('')+'</div>':'')
+    +(heads.length?'<div class="prbonds"><div class="prcap">Главное между вами</div>'+heads.map(function(t,i){ return '<button class="prbond" type="button" data-prb="'+HH[i].i+'" data-k="'+esc(HH[i].k)+'"><span class="prk">'+esc(KL[HH[i].k]||'')+'</span><b>'+esc(t)+'</b></button>'; }).join('')+'</div>':'')
     +'<div class="prbtns"><button class="prshare" type="button" data-prshare="1">Поделиться нашей парой</button><button class="prinv" type="button" data-invite="1">Позвать ещё друга</button></div></div>';
   var h1=el.querySelector('.agp-h1'); if(h1) h1.insertAdjacentHTML('afterend',h); else el.insertAdjacentHTML('afterbegin',h);
   el.addEventListener('click',function(e){

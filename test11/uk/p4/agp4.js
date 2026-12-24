@@ -452,11 +452,19 @@
     return cards;
   }
   function pdata(a, b) { try { return typeof W.AGP4_PAIR === 'function' ? W.AGP4_PAIR(a, b) : null; } catch (e) { if (W.console) console.warn('AGP4_PAIR', e); return null; } }
+  // 1.1 (24.12): what the bond does for the two — pull / ease / talk; decided by the key alone (aspect type, clash, trine), not by the text
+  function duoKind(k) {
+    if (/_hard$|^duo_day_(chong|hai|xing)$|^duo_xing3_|^duo_god_(hurting_officer|seven_killings)$|^duo_hd_(compromise|dominance)$|^duo_tz_antipode$|^duo_gua_diff$/.test(k)) return 'talk';
+    if (/^duo_peach$|^duo_hd_electro$|^duo_syn_(venus_mars|moon_mars|venus_pluto|venus_uranus|sun_venus)_(conj|soft)$/.test(k)) return 'pull';
+    return 'ease';
+  }
+  var DUO_HEAD = { duo_peach: "Особливе тяжіння між вами", duo_noble: "Допомога приходить вчасно й без прохання" };   // headline without the star's name: the term stays inside the card
   function cardHTML(k, label) {
     var b = pfree && pfree[k]; if (!b) return '';
     var t = String(b[0]), i = t.indexOf(': '), cap = label || (i > 0 && i < 30 ? t.slice(0, i) : ''), head = i > 0 && i < 30 ? t.slice(i + 2) : t;
     cap = CAP_RU[cap] || cap; head = head.replace(/\s*[\u3400-\u9fff]+/g, ''); if (W.W3 && W.W3.termWords) head = W.W3.termWords(head);
     var dash = head.indexOf(' — '); if (dash > 0 && dash < 45) { head = head.slice(dash + 3); head = head.charAt(0).toUpperCase() + head.slice(1); }   // «Столкновение дворцов дня — движение…» → «Движение…»   // #15: подпись системы словами, иероглиф — в тексте по тапу   // «Бацзы пары: …» → подпись + заголовок
+    if (DUO_HEAD[k]) head = DUO_HEAD[k];
     return hierCard(k, cap, head, b[1]);
   }
   // #15 · иерархия карточки (DESIGN-SYSTEM v1.2 §2.8): вывод-заголовок → как проявляется → «Что с этим делать» → сноска-источник
@@ -499,9 +507,16 @@
           : '<div class="agp-pl"><span class="cl">' + esc(tx('p4.pair_for_a', { b: D.nameB })) + '</span>' + esc(godLine(F.god_ba)) + '</div>'
           + '<div class="agp-pl"><span class="cl">' + esc(tx('p4.pair_for_b', { b: D.nameB })) + '</span>' + esc(godLineB(F.god_ab)) + '</div>');
       if (D.today) h += '<div class="agp-sec">' + esc(tx('p4.pair_today')) + '</div><div class="agp-pl">' + esc(D.nameA) + ': ' + esc(D.today.a) + '<br>' + esc(D.nameB) + ': ' + esc(D.today.b) + '</div>';
-      h += '<div class="agp-sec">' + esc(tx('p4.pair_between')) + '</div>' + keys.map(function (k) { return cardHTML(k.key); }).join('');
+      // 1.1 (24.12): the flat list answered nothing — three groups: what pulls, where it is easy, what has to be agreed on
+      var KN = { pull: romantic(D) ? "Що вас притягує" : "Що вас зближує", ease: "Де вам легко", talk: "Де доведеться домовлятися" };
+      ['pull', 'ease', 'talk'].forEach(function (kd) {
+        var cs = keys.filter(function (k) { return duoKind(k.key) === kd; }).map(function (k) { return cardHTML(k.key); }).join('');
+        if (cs) h += '<div class="agp-sec agp-k-' + kd + '">' + esc(KN[kd]) + '</div><div class="agp-duog" data-kind="' + kd + '">' + cs + '</div>';
+        else if (kd === 'talk') h += '<div class="agp-sec agp-k-talk">' + esc(KN[kd]) + '</div><p class="agp-note">' + esc("У відкритих картках тертя немає. Це не означає, що його не буде: решта — у повному розборі пари.") + '</p>';
+      });
       var nSph = c.spheres.filter(function (s0) { return romantic(D) || !ROMANTIC[s0.id]; }).length;   // #18 (REST-GAPS п. 7): одно число — столько, сколько сфер в списке
-      h += '<div class="agp-sec">' + esc(nSph + ' ' + (nSph % 10 === 1 && nSph % 100 !== 11 ? 'сфера' : nSph % 10 >= 2 && nSph % 10 <= 4 && (nSph % 100 < 10 || nSph % 100 >= 20) ? "сфери" : 'сфер') + " пари") + '</div>';
+      var nOnly = owned ? 0 : c.spheres.filter(function (s0) { return (romantic(D) || !ROMANTIC[s0.id]) && !pairCards(sph(s0, D), keys).length; }).length;   // a heading with «12» above nine rows read as a mistake
+      h += '<div class="agp-sec">' + esc(nOnly ? "Сфери пари" : nSph + ' ' + (nSph % 10 === 1 && nSph % 100 !== 11 ? 'сфера' : nSph % 10 >= 2 && nSph % 10 <= 4 && (nSph % 100 < 10 || nSph % 100 >= 20) ? "сфери" : 'сфер') + " пари") + '</div>';
       if (!owned) h += '<p class="agp-note">' + esc(tx('p4.pair_free_note')) + '</p>';
       else if (!isSamplePair(a, b)) h += '<p class="agp-note">' + esc(tx('p4.pair_wait_toc')) + '</p>';
       var only = [];   // #15: сфера без открытых карточек пары — не пустой экран, а строка «только в разборе пары»
