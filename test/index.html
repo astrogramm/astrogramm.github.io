@@ -1515,6 +1515,9 @@ var C={n:0,g:1,d:2,a:3,i:4,p:5};
 var BACK={}; try{ var R=window.DECL_FORMS||{}; Object.keys(R).forEach(function(k){ (R[k]||[]).forEach(function(f){ if(F[k]&&!BACK[f]) BACK[f]=k; }); }); }catch(e){}
 window.decl=function(w,c){ if(w==null) return ''; var s=String(w), f=F[s]||F[BACK[s]]; return f?f[C[c]||0]:s; };
 window.DECL_FORMS=F;
+// after 2–4 Russian takes the genitive singular («3 дня»), Ukrainian the nominative plural («3 дні»): the word-by-word translation gave «163 дня» (24.12)
+var FEW={'дня':'дні','року':'роки','місяця':'місяці','тижня':'тижні','години':'години','хвилини':'хвилини'}, _pl=window.plural;
+if(_pl){ window.plural=function(n,one,few,many){ return _pl(n,one,FEW[few]||few,many); }; plural=window.plural; window.pn=function(n,one,few,many){ return n+' '+window.plural(n,one,few,many); }; pn=window.pn; }
 })();
 
 
@@ -6171,7 +6174,7 @@ if(agn()&&AGN.ready&&AGN.ready.then) AGN.ready.then(afterBridge,afterBridge);
    после первого кадра; (2) центр ленты ставит ResizeObserver после естественной раскладки кадра, без чтения offsetLeft в коде
    отрисовки (принудительная раскладка); (3) контекст года (365 баллов) до первого кадра берётся из сохранённого, сам расчёт —
    после первого кадра частями по месяцу; разошлось — сохраняем новый и перерисовываем. Тексты и расчёт не меняются. */
-var AG_BUILD='e4a33f857f57';                     // make_v12: хэш страницы — другая сборка = другой ключ сохранённого контекста
+var AG_BUILD='57dbf50f5551';                     // make_v12: хэш страницы — другая сборка = другой ключ сохранённого контекста
 var _aff=[], _affDone=false;
 function afterFirstFrame(fn){ if(_affDone){ setTimeout(fn,0); return; } _aff.push(fn); }
 W3.afterFirstFrame=afterFirstFrame;
@@ -8748,7 +8751,7 @@ W3.pathOpenAll=function(){
 function pplList(){ var me=getActive(); return loadPeople().map(function(p,i){ return {p:p,i:i}; }).filter(function(x){ return !(x.p.n===me.n&&x.p.d===me.d&&x.p.t===me.t); }); }
 function pplBday(p){ var t=new Date(todayKey+'T12:00:00'), b=String(p.d||'').split('-'); if(b.length<3) return null;
   var n=new Date(t.getFullYear(),+b[1]-1,+b[2],12); if(n<t-36e5*12) n=new Date(t.getFullYear()+1,+b[1]-1,+b[2],12); return Math.round((n-t)/864e5); }
-function pplDays(n){ return n===0?"сьогодні":n===1?'завтра':'через '+n+' '+(n%10===1&&n%100!==11?'день':(n%10>=2&&n%10<=4&&(n%100<10||n%100>=20))?'дня':"днів"); }
+function pplDays(n){ return n===0?"сьогодні":n===1?'завтра':'через '+n+' '+plural(n,'день','дня',"днів"); }
 function pplSoon(L){
   var out=[];
   L.forEach(function(x){ var n=pplBday(x.p); if(n!=null&&n<=14) out.push([n,x.p.n+": день народження "+pplDays(n)]); });
