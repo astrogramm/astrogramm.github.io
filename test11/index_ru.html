@@ -10,14 +10,14 @@
     var box = h1.parentNode; if (!box || box.querySelector('.ag-lang')) return;
     var d = document.createElement('div'); d.className = 'ag-lang';
     d.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:10px;margin:14px 0 4px;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.05);font-size:14px';
-    d.innerHTML = '<span>' + T.row + ': <b>' + T.cur + '</b></span><button type="button" style="font:inherit;color:inherit;background:rgba(217,185,103,.15);border:1px solid rgba(217,185,103,.4);border-radius:10px;padding:6px 12px;cursor:pointer">' + T.oth + '</button>';
+    d.innerHTML = '<span>' + T.row + ': <b>' + T.cur + '</b></span><button type="button" style="font:inherit;color:inherit;background:rgba(217,185,103,.15);border:1px solid rgba(217,185,103,.4);border-radius:10px;padding:6px 14px;min-height:44px;cursor:pointer">' + T.oth + '</button>';
     d.querySelector('button').addEventListener('click', go);
     var sub = box.querySelector('.frsub'); (sub || h1).insertAdjacentElement('afterend', d);
   }
   function addStart() {
     var w = document.getElementById('welcome'); if (!w || w.querySelector('.ag-lang-start')) return;
     var a = document.createElement('button'); a.type = 'button'; a.className = 'ag-lang-start'; a.textContent = T.oth;
-    a.style.cssText = 'position:absolute;top:calc(12px + env(safe-area-inset-top));right:14px;z-index:5;font:13px/1 inherit;color:rgba(255,255,255,.7);background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.15);border-radius:999px;padding:7px 12px;cursor:pointer';
+    a.style.cssText = 'position:absolute;top:calc(12px + env(safe-area-inset-top));right:14px;z-index:5;font:13px/1 inherit;color:rgba(255,255,255,.7);background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.15);border-radius:999px;padding:0 14px;min-height:44px;cursor:pointer';
     a.addEventListener('click', go); w.appendChild(a);
   }
   var LBL = LANG === 'uk' ? 'Меню' : 'Меню';
@@ -1601,6 +1601,22 @@ html.ui4 #ppl-top .pplhead{justify-content:flex-start;gap:14px;min-height:48px}h
 .nash{margin:22px 0 8px;font:700 12px var(--font-body);letter-spacing:.14em;text-transform:uppercase;color:#E6C77A}
 .nano{font:500 14px/1.45 var(--font-body);color:#B7AECD;margin:6px 0 12px}
 #orb-now .orbyn{display:grid;place-items:center}
+/* 24.12 · даты в карточках читаются целиком, источник не обрывается, кнопки не меньше пальца */
+html.ui4 .orbsheet .pcpeek{-webkit-line-clamp:4}
+html.ui4 .orbsheet .pcfoot .pcft,html.ui4 .orbsheet .pcft{display:block;-webkit-line-clamp:none;overflow:visible}
+html.ui4 .score12 .avg .yb,html.ui4 #s-today .yb{min-height:44px;margin-top:-10px;margin-bottom:-10px}
+html.ui4 #s-cal .cal-h #pm,html.ui4 #s-cal .cal-h #nm{width:44px;height:44px;min-width:44px}
+html.ui4 .agp-scr .yb,html.ui4 .orbsheet .yb{min-width:44px;min-height:44px;margin-top:-12px;margin-bottom:-12px}
+html.ui4 .orbsheet .pcfoot .yb{min-height:0;min-width:0;margin:0}
+#s-links.h4some>.sub{display:none}
+/* главная кнопка экрана — одна и золотая, как везде */
+html.ui4 .orbbtn.main{background:linear-gradient(180deg,#F6E2A3,#D9B65E);color:#1B1030}
+/* строка со словом-меткой: метка над заголовком, а не узкой колонкой слева */
+html.ui4 .orbrow{flex-wrap:nowrap;position:relative}
+html.ui4 .orbrow:has(>em){flex-wrap:wrap;row-gap:2px;padding-right:56px}html.ui4 .orbrow>em{width:100%;font-size:12px}
+html.ui4 .orbrow:has(>em)>i{position:absolute;right:14px;top:50%;margin-top:-14px}
+/* меню: названия разделов слева, как на всех экранах */
+html.ui4 #fullread .psec h4{justify-content:flex-start;gap:10px}html.ui4 #fullread .psec h4>span{order:1;text-align:left;margin:0}html.ui4 #fullread .psec{margin-top:22px}
 </style>
 </head><body>
 <div class="stars" id="st"></div>
@@ -6345,7 +6361,7 @@ if(agn()&&AGN.ready&&AGN.ready.then) AGN.ready.then(afterBridge,afterBridge);
    после первого кадра; (2) центр ленты ставит ResizeObserver после естественной раскладки кадра, без чтения offsetLeft в коде
    отрисовки (принудительная раскладка); (3) контекст года (365 баллов) до первого кадра берётся из сохранённого, сам расчёт —
    после первого кадра частями по месяцу; разошлось — сохраняем новый и перерисовываем. Тексты и расчёт не меняются. */
-var AG_BUILD='054cbec145df';                     // make_v12: хэш страницы — другая сборка = другой ключ сохранённого контекста
+var AG_BUILD='52ed55db901c';                     // make_v12: хэш страницы — другая сборка = другой ключ сохранённого контекста
 var _aff=[], _affDone=false;
 function afterFirstFrame(fn){ if(_affDone){ setTimeout(fn,0); return; } _aff.push(fn); }
 W3.afterFirstFrame=afterFirstFrame;
@@ -8922,7 +8938,7 @@ W3.pathOpenAll=function(){
 function pplList(){ var me=getActive(); return loadPeople().map(function(p,i){ return {p:p,i:i}; }).filter(function(x){ return !(x.p.n===me.n&&x.p.d===me.d&&x.p.t===me.t); }); }
 function pplBday(p){ var t=new Date(todayKey+'T12:00:00'), b=String(p.d||'').split('-'); if(b.length<3) return null;
   var n=new Date(t.getFullYear(),+b[1]-1,+b[2],12); if(n<t-36e5*12) n=new Date(t.getFullYear()+1,+b[1]-1,+b[2],12); return Math.round((n-t)/864e5); }
-function pplDays(n){ return n===0?'сегодня':n===1?'завтра':'через '+n+' '+(n%10===1&&n%100!==11?'день':(n%10>=2&&n%10<=4&&(n%100<10||n%100>=20))?'дня':'дней'); }
+function pplDays(n){ return n===0?'сегодня':n===1?'завтра':'через '+n+' '+plural(n,'день','дня','дней'); }
 function pplSoon(L){
   var out=[];
   L.forEach(function(x){ var n=pplBday(x.p); if(n!=null&&n<=14) out.push([n,x.p.n+': день рождения '+pplDays(n)]); });
@@ -8971,7 +8987,7 @@ function pplOpen(i){
   var h='<div class="orbbar"><button class="orbback" type="button" data-orbback="1">'+ORB_IC.back+'Люди</button><div class="orbwhere"><b>'+esc(p.n)+'</b>'+esc(p.d.split('-').reverse().join('.'))+'</div></div>'
     +'<div class="pplhero" style="--c:'+c+';--v:'+(d?Math.max(8,Math.min(100,d.sc)):0)+'"><span class="pplm"><span class="pplmi">'+(m?orbMedalHTML(m,180):'')+'</span></span></div>'
     +'<h2 class="orbttl" style="text-align:center">'+esc(m&&m.name||p.n)+'</h2>'+(m&&m.sub?'<p class="orblead" style="text-align:center">'+esc(m.sub)+'</p>':'')
-    +(d?'<div class="pplbox"><span class="pplsc" style="color:'+c+'">'+d.sc+'</span><b>Сегодня · '+esc(p.n)+'</b><p>'+esc((d.v?d.v.charAt(0).toUpperCase()+d.v.slice(1)+' день':'')+(d.gt?' — '+ru12(d.gt):''))+'.</p></div>':'')
+    +(d?'<div class="pplbox"><span class="pplsc" style="color:'+c+'">'+d.sc+'</span><b>Сегодня · '+esc(p.n)+'</b><p>'+esc((d.v?(d.v==='с трением'?'День с трением':d.v.charAt(0).toUpperCase()+d.v.slice(1)+' день'):'')+(d.gt?' — '+ru12(d.gt):''))+'.</p></div>':'')
     +'<div class="pplbox"><b>Вы вдвоём</b>'+(two?'<p>'+esc(two)+'</p>':'<p>Что возникает между вами, где легко и где трение — без баллов «совместимости».</p>')+'<button class="orbbtn main" type="button" data-pplpair="'+i+'">Открыть «Вы вдвоём» ›</button></div>'
     +'<label class="pplbox pplnf"><span>Сообщать в утреннем уведомлении<small>время и включение — в меню ☰</small></span><input type="checkbox" data-pplnf="'+i+'"'+(p.nf?' checked':'')+'></label>'
     +'<button class="orbbtn" type="button" data-pplmine="'+i+'" style="width:100%;margin-top:10px">Открыть карту целиком</button>'
@@ -9983,6 +9999,8 @@ var _h4ppl=orbPeopleTop;
 orbPeopleTop=function(){ var r=_h4ppl.apply(this,arguments);
   try{ var s=$('s-links'), top=$('ppl-top'), none=!pplList().length; if(!s||!top) return r; var hd=top.querySelector('.pplhead'); if(hd&&!hd.querySelector('.orbmenu')){ hd.insertAdjacentHTML('afterbegin','<button class="orbmenu" type="button" data-menu="1" aria-label="Меню">'+ORB_IC.menu+'</button>'); }   // same place as on the other tabs
     s.classList.toggle('h4none',none&&h4On());
+    var gr=top.querySelector('.pplgrid'), ib=top.querySelector('.invbtn'), ld=top.querySelector('.orblead'); s.classList.toggle('h4some',!none&&h4On());
+    if(gr&&ib&&h4On()){ top.appendChild(ib); if(!ld.querySelector('.h4loc')) ld.insertAdjacentHTML('beforeend',' <span class="h4loc">Всё хранится только на этом телефоне.</span>'); }   // people first, the invitation after them; the same hint is not repeated below
     if(none&&h4On()&&!top.querySelector('.h4two')){ var me=invHeroSrc(getActive());
       top.querySelector('.orblead').insertAdjacentHTML('afterend','<div class="h4two" aria-hidden="true"><figure>'+(me.src?'<img src="'+me.src+'" alt="" decoding="async" onerror="this.remove()">':'')+'<figcaption>Ты</figcaption></figure><span>✦</span><figure class="q"><i>?</i><figcaption>Близкий человек</figcaption></figure></div>'
         +'<div class="h4see"><span class="p">что притягивает</span><span class="e">где легко</span><span class="t">где договариваться</span></div>');
@@ -10001,13 +10019,16 @@ function naFacts(p){
   if(!j) return null;
   var T=PR.now_active||{}, nt=!!p.nt, o={nt:nt,long:[],year:[],soon:[]}, dt=pathDate;
   function add(shelf,key,line,what,from){ var t=T[key]; if(t) o[shelf].push({key:key,head:t[0],mine:line,scene:t[1],todo:t[2],what:what,from:from}); }
-  function span(a,b){ return 'Этот период идёт с '+dt(a)+' по '+dt(b)+'.'; }
+  function days(x){ return Math.round((new Date(x+'T12:00:00')-new Date(todayKey+'T12:00:00'))/864e5); }
+  function left(n){ return n>=730?pn(Math.round(n/365.25),'год','года','лет'):pn(n,'день','дня','дней'); }
+  function span(a,b){ var n=days(b); return 'С '+dt(a)+' по '+dt(b)+(n>0?' · ещё '+left(n):''); }   // both dates must fit a 360 px phone: the end date was cut (24.12)
+  function at(x){ var n=days(x); return dt(x)+(n>=0?' · '+pplDays(n):''); }
   var V=j.vimshottari&&j.vimshottari.current, P=j.profections;
   if(!nt&&V&&V.maha) add('long','maha_'+NA_P[V.maha.lord],span(V.maha.from,V.maha.to),'Индийская астрология (джйотиш): жизнь делится на долгие периоды по положению Луны в день рождения.','Джйотиш, периоды Вимшоттари');
   if(!nt&&P){ add('year','prof_house_'+P.house,span(P.from,P.to),'Античная астрология: каждый год жизни подсвечивает один дом карты, от дня рождения до дня рождения.','Натальная астрология, годовые профекции');
     add('year','prof_lord_'+NA_P[P.lord],span(P.from,P.to),'Античная астрология: планета, которая управляет знаком года, задаёт его тон.','Натальная астрология, годовые профекции'); }
-  var L=[]; (j.eclipses||[]).forEach(function(e){ var seen={}; (e.hits||[]).forEach(function(h){ var key=naEclKey(h.point); if(nt&&/moon|axis/.test(key)||seen[key]) return; seen[key]=1; L.push({at:e.date,key:key,line:'Дата затмения: '+dt(e.date)+'.',ecl:1}); }); });
-  var got={}; (j.returns||[]).forEach(function(r){ var key='return_'+NA_P[r.body]; if(!T[key]||got[key]) return; got[key]=1; var a=(r.local||r.exact).slice(0,10); L.push({at:a,key:key,line:'Точная дата: '+dt(a)+'.'}); });
+  var L=[]; (j.eclipses||[]).forEach(function(e){ var seen={}; (e.hits||[]).forEach(function(h){ var key=naEclKey(h.point); if(nt&&/moon|axis/.test(key)||seen[key]) return; seen[key]=1; L.push({at:e.date,key:key,line:'Дата затмения: '+at(e.date),ecl:1}); }); });
+  var got={}; (j.returns||[]).forEach(function(r){ var key='return_'+NA_P[r.body]; if(!T[key]||got[key]) return; got[key]=1; var a=(r.local||r.exact).slice(0,10); L.push({at:a,key:key,line:'Точная дата: '+at(a)}); });
   L.sort(function(a,b){ return a.at<b.at?-1:1; }).forEach(function(x){ add('soon',x.key,x.line,x.ecl?'Затмение подходит к точке твоей карты ближе чем на один градус.':'Планета проходит полный круг и возвращается на своё место в карте рождения.',x.ecl?'Натальная астрология, затмения':'Натальная астрология, возвраты планет'); });
   return naC[k]=o;
 }
