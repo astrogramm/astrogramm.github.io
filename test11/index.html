@@ -1562,6 +1562,41 @@ html body .agp-scr details.agp-card>summary .agp-hh{font-size:17.5px;line-height
 .pplnf input[type=checkbox]{-webkit-appearance:none;appearance:none;flex:none;width:50px;height:30px;margin:0;border-radius:15px;background:#3A3157;position:relative;transition:background .2s;cursor:pointer}
 .pplnf input[type=checkbox]::after{content:'';position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#F6F1E6;transition:transform .2s}
 .pplnf input[type=checkbox]:checked{background:#5FBF7E}.pplnf input[type=checkbox]:checked::after{transform:translateX(20px)}
+/* ===== 24.12 · второй обход: кнопки и наполнение ===== */
+/* «Сегодня»: девиз целиком, герой ниже ростом — совет и часы видны без прокрутки */
+.h4 .h4nm{white-space:normal;overflow:visible}
+.h4 .h4stage{height:clamp(190px,33vh,330px)}
+/* сделанный шаг квеста — одна строка, место отдано тому, что ещё впереди */
+.h4task.done{min-height:44px;padding:9px 14px}.h4task.done span{display:none}.h4task.done i{width:22px;height:22px;font-size:13px}
+/* «Твой год» — в одной гамме с остальным экраном */
+.h4 .h4yr{background:rgba(33,24,58,.9);border:1px solid rgba(230,199,122,.45);color:#F2EEFA;min-height:64px}
+.h4 .h4yr small{color:#B7AECD;margin-top:2px}.h4 .h4yr em{color:#F6E2A3}
+/* «Хочешь полный разбор?» на «Сегодня» — той же ширины, что карточки над ним */
+html.ui4.h4now #s-me>.orbcopy{width:calc(100% - 32px);max-width:398px;margin:14px auto 0}
+/* календарь */
+#s-today .orbbar.h4bar{justify-content:flex-start}#s-today .orbbar.h4bar .orbbtns{margin-left:auto}
+#s-today .h4best{margin:14px 4px 2px}
+.h4bestr{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.h4bestr button{position:relative;min-height:60px;padding:8px 10px;border-radius:16px;border:1px solid rgba(149,140,174,.28);border-left:3px solid var(--c);background:rgba(33,24,58,.88);color:#F2EEFA;text-align:left;font-family:var(--font-body);cursor:pointer}
+.h4bestr button.on{border-color:var(--c);background:rgba(230,199,122,.1)}
+.h4bestr small{display:block;font:500 12px var(--font-body);color:#B7AECD}.h4bestr b{display:block;font:700 15px var(--font-body);margin-top:2px;white-space:nowrap}
+.h4bestr i{position:absolute;right:10px;top:8px;font:700 13px var(--font-body);color:var(--c)}
+html.ui4 #s-today .orbday{width:min(200px,52vw)}
+/* «Люди» без людей */
+#s-links.h4none .pplplus,#s-links.h4none>.sub,#s-links.h4none>#l-add,#s-links.h4none>.empty{display:none!important}
+.h4two{display:grid;grid-template-columns:1fr 34px 1fr;align-items:center;margin:14px 0 0;text-align:center;color:#E6C77A}
+.h4two figure{margin:0}.h4two img{display:block;height:min(190px,24vh);max-width:100%;object-fit:contain;margin:0 auto}
+.h4two .q i{display:grid;place-items:center;height:min(190px,24vh);width:min(130px,34vw);margin:0 auto;border-radius:64px;border:1px dashed rgba(230,199,122,.55);background:radial-gradient(circle at 50% 40%,rgba(230,199,122,.16),transparent 70%);font:500 64px/1 var(--font-display);font-style:normal;color:#F6E2A3}
+.h4two figcaption{margin-top:8px;font:600 14px var(--font-body);color:#F2EEFA}
+.h4see{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;margin:14px 0 4px;font:600 13px var(--font-body)}
+.h4see span::before{content:'●';font-size:9px;margin-right:6px;vertical-align:1px}.h4see .p{color:#F2A6C4}.h4see .e{color:#8FE0A8}.h4see .t{color:#F2B56B}
+#s-links.h4none .invbtn{border:0;background:linear-gradient(180deg,#F6E2A3,#D9B65E);color:#1B1030}#s-links.h4none .invbtn small{color:#3A2A10}#s-links.h4none .invbtn .invic{background:#1B1030;color:#F6E2A3}
+.h4self{display:block;width:100%;min-height:60px;margin:10px 0 0;padding:12px 16px;border-radius:20px;border:1px solid rgba(230,199,122,.5);background:transparent;color:#F2EEFA;text-align:left;font-family:var(--font-body);cursor:pointer}
+.h4self b{display:block;font-size:16px}.h4self small{display:block;font-size:13px;color:#B7AECD;margin-top:2px}
+#welcome p{text-wrap:pretty}
+.h4bestt{display:flex;align-items:center;justify-content:space-between}
+.h4bestt button{min-height:44px;margin:-8px 0;padding:0 2px 0 14px;border:0;background:none;color:#F6E2A3;font:600 14px var(--font-body);cursor:pointer}
+.h4bestr b{font-size:14px}
 </style>
 </head><body>
 <div class="stars" id="st"></div>
@@ -6338,7 +6373,7 @@ if(agn()&&AGN.ready&&AGN.ready.then) AGN.ready.then(afterBridge,afterBridge);
    после первого кадра; (2) центр ленты ставит ResizeObserver после естественной раскладки кадра, без чтения offsetLeft в коде
    отрисовки (принудительная раскладка); (3) контекст года (365 баллов) до первого кадра берётся из сохранённого, сам расчёт —
    после первого кадра частями по месяцу; разошлось — сохраняем новый и перерисовываем. Тексты и расчёт не меняются. */
-var AG_BUILD='77d0a397d9f0';                     // make_v12: хэш страницы — другая сборка = другой ключ сохранённого контекста
+var AG_BUILD='923632c83188';                     // make_v12: хэш страницы — другая сборка = другой ключ сохранённого контекста
 var _aff=[], _affDone=false;
 function afterFirstFrame(fn){ if(_affDone){ setTimeout(fn,0); return; } _aff.push(fn); }
 W3.afterFirstFrame=afterFirstFrame;
@@ -9952,6 +9987,32 @@ obRender=function(){ var r=_h4ob2.apply(this,arguments);
   try{ var p=OB&&OB.step===2&&document.querySelector('#welcome p.w3sys'); if(p&&!p.classList.contains('h4short')){ var full=p.textContent;
       p.classList.add('h4short'); p.textContent="Точний час є у виписці з пологового. Можна спитати в близьких.";
       p.insertAdjacentHTML('afterend',"<details class=\"h4obmore\"><summary>Детальніше</summary><p>"+esc(full)+'</p></details>'); } }catch(e){}
+  return r; };
+
+/* ==== 1.1 (24.12, Sasha: «расположение кнопок, наполнение»): second walk through the four tabs ====
+   Calendar answers «когда?»: the nearest strong days as buttons under the strip; the menu sits on the left like on every tab.
+   «Люди» without people shows what will appear there and two clear ways in, instead of the same offer said four times. */
+function h4BestDays(){
+  var out=[]; for(var i=1;i<=21;i++){ var k=shiftKey(todayKey,i), w=null; try{ w=orbDayWord(k); }catch(e){} if(w&&(w.v==="сильний"||w.v==="добрий")) out.push({k:k,sc:+w.sc||0,v:w.v}); }
+  return out.sort(function(a,b){ return b.sc-a.sc||(a.k<b.k?-1:1); }).slice(0,3).sort(function(a,b){ return a.k<b.k?-1:1; });
+}
+W3.h4BestDays=h4BestDays;
+function h4CalTop(){
+  var s=$('s-today'), bar=s&&s.querySelector('.orbbar'), st=$('orb-strip'); if(!bar||!st||!h4On()) return;
+  var mb=bar.querySelector('.orbmenu'); if(mb&&bar.firstElementChild!==mb){ bar.insertBefore(mb,bar.firstElementChild); bar.classList.add('h4bar'); }
+  if(s.querySelector('.h4best')) return; var L=h4BestDays(); if(!L.length) return;
+  st.insertAdjacentHTML('afterend',"<div class=\"h4best\"><div class=\"h4bestt\"><div class=\"h4k\">Найкращі дні попереду</div><button type=\"button\" data-h4goal=\"1\">Під мету ›</button></div><div class=\"h4bestr\">"+L.map(function(x){ var p=x.k.split('-'), dt=new Date(+p[0],+p[1]-1,+p[2]);
+    return '<button type="button" data-orbday="'+x.k+'"'+(x.k===selKey?' class="on"':'')+' style="--c:'+(ORB_VCOL[x.v]||'#F2D06B')+'" aria-label="'+esc((+p[2])+' '+ORB_MON[+p[1]-1]+', '+x.v+' день, '+x.sc)+'"><small>'+ORB_WD[dt.getDay()]+'</small><b>'+(+p[2])+' '+ORB_MON[+p[1]-1]+'</b><i>'+x.sc+'</i></button>'; }).join('')+'</div></div>');
+}
+document.addEventListener('click',function(e){ var x=e.target&&e.target.closest&&e.target.closest('[data-h4goal]'); if(!x) return; var m=$('orb-month'), b=$('btn-goal'), g=$('goalbox'); if(!m||!b) return; m.click(); if(g&&g.style.display==='none') b.click(); setTimeout(function(){ window.scrollTo(0,Math.max(0,b.getBoundingClientRect().top+window.scrollY-16)); },80); });   // the goal picker was hidden under the month grid
+var _h4rtC=renderToday; renderToday=function(){ var r=_h4rtC.apply(this,arguments); try{ h4CalTop(); }catch(e){} return r; }; window.renderToday=renderToday;
+var _h4ppl=orbPeopleTop;
+orbPeopleTop=function(){ var r=_h4ppl.apply(this,arguments);
+  try{ var s=$('s-links'), top=$('ppl-top'), none=!pplList().length; if(!s||!top) return r; s.classList.toggle('h4none',none&&h4On());
+    if(none&&h4On()&&!top.querySelector('.h4two')){ var me=invHeroSrc(getActive());
+      top.querySelector('.orblead').insertAdjacentHTML('afterend','<div class="h4two" aria-hidden="true"><figure>'+(me.src?'<img src="'+me.src+'" alt="" decoding="async" onerror="this.remove()">':'')+"<figcaption>Ти</figcaption></figure><span>✦</span><figure class=\"q\"><i>?</i><figcaption>Близька людина</figcaption></figure></div>"
+        +"<div class=\"h4see\"><span class=\"p\">що притягує</span><span class=\"e\">де легко</span><span class=\"t\">де домовлятися</span></div>");
+      var iv=top.querySelector('.invbtn'); if(iv) iv.insertAdjacentHTML('afterend',"<button class=\"h4self\" type=\"button\" data-ppladd=\"1\"><b>Додати вручну</b><small>якщо знаєш дату народження людини</small></button>"); } }catch(e){}
   return r; };
 
 /* ---------------------------------------------------------------- 16. старт */
