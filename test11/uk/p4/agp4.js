@@ -458,7 +458,11 @@
     if (/^duo_peach$|^duo_hd_electro$|^duo_syn_(venus_mars|moon_mars|venus_pluto|venus_uranus|sun_venus)_(conj|soft)$/.test(k)) return 'pull';
     return 'ease';
   }
-  var DUO_HEAD = { duo_peach: "Особливе тяжіння між вами", duo_noble: "Допомога приходить вчасно й без прохання" };   // headline without the star's name: the term stays inside the card
+  var DUO_HEAD = { duo_peach: "Особливе тяжіння між вами", duo_noble: "Допомога приходить вчасно й без прохання",
+    // «рядом с другим…» read as a stranger: the card is about both of you, so the headline says «вместе»
+    duo_god_eating_god: "Разом легко жартувати й розповідати", duo_god_hurting_officer: "Удвох слова стають гострішими", duo_god_indirect_wealth: "Удвох життя стає рухливішим",
+    duo_god_direct_wealth: "Побут тримається сам, і вам удвох спокійно", duo_god_seven_killings: "Разом планка вища за звичну", duo_god_direct_officer: "Разом ви тримаєтеся домовленостей",
+    duo_god_indirect_resource: "Підтримка приходить не так, як чекали", duo_god_direct_resource: "Разом є на що спертися", duo_day_same: "Ви — дзеркало одне одного" };   // headline without the star's name: the term stays inside the card
   function cardHTML(k, label) {
     var b = pfree && pfree[k]; if (!b) return '';
     var t = String(b[0]), i = t.indexOf(': '), cap = label || (i > 0 && i < 30 ? t.slice(0, i) : ''), head = i > 0 && i < 30 ? t.slice(i + 2) : t;
