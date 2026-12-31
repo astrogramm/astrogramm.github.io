@@ -413,7 +413,8 @@
     return pcatP;
   }
   function samePD(p, q) { return !!(p && q && p.d === q.d && (p.t || '') === (q.t || '')); }
-  function isSamplePair(a, b) { var s = pcat && pcat.sample; return !!(s && ((samePD(a, s.a) && samePD(b, s.b)) || (samePD(a, s.b) && samePD(b, s.a)))); }
+  function pdHash(p) { var s = (p && p.d || '') + '|' + (p && p.t || ''), h = 2166136261; for (var i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619) >>> 0; return h; }
+  function isSamplePair(a, b) { var s = pcat && pcat.sample, x = pdHash(a), y = pdHash(b); return !!(s && ((x === s.a && y === s.b) || (x === s.b && y === s.a))); }
   function pairOwned(a, b) { var x = A(); return !!(x && x.purchases.can('pair', { profile: a, partner: b })); }
   var ROMANTIC = { 'П1': 1, 'П6': 1 };                        // under 18 — no romance (AI-SAFETY §2, §6); #15: only for a partner
   // #15 (решение штаба 30.09 08:40): «кто это тебе» — партнёр / родные / друг / коллега. Не партнёру — без П1, П6, «химии»,

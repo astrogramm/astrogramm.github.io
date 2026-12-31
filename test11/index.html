@@ -1641,6 +1641,24 @@ html.ui4 #fullread .psec h4{justify-content:flex-start;gap:10px}html.ui4 #fullre
 .trdn textarea{width:100%;box-sizing:border-box;margin-top:10px;padding:12px;border-radius:14px;border:1px solid rgba(217,185,103,.35);background:rgba(13,7,32,.55);color:#F6F1E6;font:400 16px/1.4 var(--font-body);resize:vertical}
 .trn{position:relative;padding:10px 78px 8px 0;border-top:1px solid rgba(217,185,103,.16)}.trns{margin-top:10px}.trn small{color:#BDB1DB;font-size:13px}.trn button{position:absolute;right:0;top:4px;min-width:44px;min-height:44px;border:0;background:none;color:#BDB1DB;font:400 15px var(--font-body);cursor:pointer}
 @media (prefers-reduced-motion:reduce){.trl{animation:none;stroke-dashoffset:0}}
+
+/* tree of the day */
+.trseg button{font-size:15px;padding:0 4px}
+.tdstrip{display:flex;gap:6px;overflow-x:auto;margin:14px -20px 0;padding:2px 20px 6px;scrollbar-width:none}.tdstrip::-webkit-scrollbar{display:none}
+.tdstrip button{flex:0 0 56px;padding:7px 5px 8px;border-radius:16px;border:1px solid rgba(217,185,103,.18);background:rgba(184,156,255,.07);color:#F6F1E6;text-align:center;cursor:pointer;font-family:var(--font-body)}
+.tdstrip small{display:block;font-size:11px;color:#BDB1DB}.tdstrip b{display:block;font:600 21px/1.25 var(--font-body)}.tdstrip i{display:flex;gap:2px;margin-top:4px}.tdstrip u{display:block;height:5px;border-radius:3px;min-width:4px}
+.tdstrip button[aria-pressed=true]{border:2px solid #F2D98F;background:rgba(242,217,143,.14)}
+.tdsum{margin:12px 0 16px;padding:14px 16px;border-radius:18px;background:rgba(184,156,255,.08);border:1px solid rgba(217,185,103,.28)}.tdsum h3,.tdmh h3{margin:0;font:600 19px/1.2 var(--font-body);color:#F6E2A3}.tdsum p{margin:8px 0 0;font-size:16px;line-height:1.35}
+.tdsum em,.tdwhy em{display:inline-block;font-style:normal;font-size:13px;line-height:1.2;color:var(--t);border:1px solid var(--t);border-radius:11px;padding:2px 10px 3px;margin-right:10px}
+.tdp .pplm{background:var(--t);box-shadow:0 0 0 0 transparent}.tdp.easy .pplm,.tdp.care .pplm{box-shadow:0 0 26px -2px var(--t);animation:tdg 3.2s ease-in-out infinite}.tdp.even .pplm{opacity:.82}.tdp>i{display:none}
+@keyframes tdg{50%{box-shadow:0 0 38px 3px var(--t)}}@media (prefers-reduced-motion:reduce){.tdp .pplm{animation:none!important}}
+.tdmh{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.tdmh button:disabled{opacity:.25}.tdmh button{width:44px;height:44px;border:0;background:none;color:#F2D98F;font:400 30px/1 var(--font-body);cursor:pointer}
+.tdmr{display:flex;align-items:center;gap:8px;margin:5px 0}.tdmr>b{flex:0 0 74px;font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#F6F1E6}.tdmr>div{flex:1;display:flex;gap:1px}.tdmr i{flex:1;height:26px;border-radius:2px;cursor:pointer}
+.tdmr i.easy{background:#6FE0A0}.tdmr i.even{background:#3B3164}.tdmr i.care{background:#FFA95E}.tdmr i.on{outline:2px solid #FFF6E2;outline-offset:0;opacity:1;position:relative;z-index:1}
+.tdmn{margin-bottom:0}.tdmn span{flex:1;width:0;font-size:11px;color:#BDB1DB;overflow:visible;white-space:nowrap}.tdm p{font-size:14px;color:#BDB1DB;margin-top:10px}
+.tdcal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.tdcal small{text-align:center;font-size:12px;color:#BDB1DB}.tdcal button{height:44px;border:0;border-radius:12px;font:600 16px/1 var(--font-body);cursor:pointer;color:#E9E2FA;background:#2C2350}
+.tdcal button.easy{background:rgba(111,224,160,.26);color:#A6F3C6}.tdcal button.care{background:rgba(255,169,94,.27);color:#FFD0A3}.tdcal button.now{box-shadow:inset 0 0 0 2px rgba(242,217,143,.55)}.tdcal button.on{box-shadow:inset 0 0 0 2px #FFF6E2}
+.tdwhy{margin-top:12px}.tdwhy>b{color:#F6F1E6!important;font-size:16px!important;letter-spacing:0!important;text-transform:none!important}
 </style>
 </head><body>
 <div class="stars" id="st"></div>
@@ -6420,7 +6438,7 @@ if(agn()&&AGN.ready&&AGN.ready.then) AGN.ready.then(afterBridge,afterBridge);
    после первого кадра; (2) центр ленты ставит ResizeObserver после естественной раскладки кадра, без чтения offsetLeft в коде
    отрисовки (принудительная раскладка); (3) контекст года (365 баллов) до первого кадра берётся из сохранённого, сам расчёт —
    после первого кадра частями по месяцу; разошлось — сохраняем новый и перерисовываем. Тексты и расчёт не меняются. */
-var AG_BUILD='a4be031fbee4';                     // make_v12: хэш страницы — другая сборка = другой ключ сохранённого контекста
+var AG_BUILD='12b0bf043592';                     // make_v12: хэш страницы — другая сборка = другой ключ сохранённого контекста
 var _aff=[], _affDone=false;
 function afterFirstFrame(fn){ if(_affDone){ setTimeout(fn,0); return; } _aff.push(fn); }
 W3.afterFirstFrame=afterFirstFrame;
@@ -10118,9 +10136,39 @@ window.renderMe=renderMe;
    Ты — вершина, ветви — «кто это тебе», листья — люди. Цвет ветви — чем связаны две карты (те же карточки, что в «Вы вдвоём», без балла).
    «Со мной»: тап открывает человека. «Между собой»: круг — выбранный в центре, остальные вокруг, тап меняет центр.
    Дневник — заметки в карточке человека, лежат вместе с ним в ag_people, только на телефоне. */
-var TR={mode:'me',sel:-1}, TR_G=[['partner','Пара'],['family',"Рідні"],['friend',"Друзі"],['colleague',"Колеги"],['',"Ще не підписані"]],
+var TR={mode:'day',sel:-1,day:null}, TR_G=[['partner','Пара'],['family',"Рідні"],['friend',"Друзі"],['colleague',"Колеги"],['',"Ще не підписані"]],
   TR_T={pull:["притягує",'#F08FB4'],ease:['легко','#7FD9A0'],talk:["домовлятися",'#FFB067'],mix:["по-різному",'#9DB2FF'],calm:["рівно",'#A99BD0']};
 function trTone(a,b){ var pr=(a.r==='partner'&&b===getActive())||(b.r==='partner'&&a===getActive()); try{ return window.AGP4&&AGP4.pairTone?AGP4.pairTone(a,b,pr):null; }catch(e){ return null; } }
+/* «Дерево дня» (Саша 31.12: «каждый день календарь бы обновлялся и своим цветом горел… смотреть, что ждёт твоё всё дерево»).
+   Ветвь дня (干支) к ветви дня рождения каждого из двоих: 六合 +2, 三合 +1, 冲 −2, 害 / 刑 −1; сумма > 0 — «легко», 0 — «ровно», < 0 — «бережно».
+   Это фон дня, не прогноз ссоры: слов «конфликт», «плохой день» и пометок «человек в минус» нет (AI-SAFETY §4, LEXICON). */
+var TD_Z='子丑寅卯辰巳午未申酉戌亥', TD_AN=["Щура","Бика",'Тигра','Кролика','Дракона',"Змії","Коня","Кози","Мавпи","Півня",'Собаки',"Свині"],
+  TD_T={easy:['легко','#6FE0A0'],even:["рівно",'#8E82C4'],care:["дбайливо",'#FFA95E']};
+function tdHas(L,a,b){ return L.indexOf(a+b)>=0||L.indexOf(b+a)>=0; }
+function tdRel(D,B){ if(!D||!B) return 0; if(tdHas(['子丑','寅亥','卯戌','辰酉','巳申','午未'],D,B)) return 2; if(tdHas(['子午','丑未','寅申','卯酉','辰戌','巳亥'],D,B)) return -2;
+  if(D!==B&&['申子辰','亥卯未','寅午戌','巳酉丑'].some(function(t){ return t.indexOf(D)>=0&&t.indexOf(B)>=0; })) return 1;
+  if(tdHas(['子未','丑午','寅巳','卯辰','申亥','酉戌','子卯','丑戌','戌未'],D,B)||(D===B&&'辰午酉亥'.indexOf(D)>=0)) return -1; return 0; }
+function tdZ(k){ var d0=DATA[todayKey], n=Math.round((new Date(k+'T12:00:00')-new Date(todayKey+'T12:00:00'))/864e5), i=TD_Z.indexOf(d0.gz[1]); return TD_Z[((i+n)%12+12)%12]; }   // the 12-day cycle has no gaps, so any date is counted from today
+var tdB={};
+function tdBranch(p){ var k=[p.d,p.nt?'':p.t,p.c].join('|'); if(!(k in tdB)) try{ tdB[k]=AGP4_PAIR(p,p).A.p.day.charAt(1); }catch(e){ return null; } return tdB[k]; }
+function tdDay(a,b,k){ var D=tdZ(k), x=tdRel(D,tdBranch(a)), y=tdRel(D,tdBranch(b)), s=x+y; return {t:s>0?'easy':s<0?'care':'even',s:s,x:x,y:y,z:D,an:TD_AN[TD_Z.indexOf(D)]}; }
+W3.tdDay=tdDay; W3.tdRel=tdRel;
+function tdSide(v){ return v===2?'союз':v===1?"підтримка":v===-2?"зіткнення":v===-1?"тертя":"без зв’язку"; }
+function tdWhy(r,n){ var act={easy:"Добре тло для спільної справи й розмови, яку відкладали.",even:"Календар нічого не підсилює: як домовитеся, так і буде.",care:"Важливе краще сказати м’якше або залишити на інший день."}[r.t];
+  return 'День '+r.an+". Для тебе: "+tdSide(r.x)+'. '+n+': '+tdSide(r.y)+'. '+act; }
+function tdDate(k){ var p=k.split('-'); return (+p[2])+' '+ORB_MON[+p[1]-1]; }
+function tdStrip(L){ var me=getActive(), h=''; for(var i=0;i<14;i++){ var k=shiftKey(todayKey,i), dt=new Date(k+'T12:00:00'), c={easy:0,even:0,care:0}; L.forEach(function(x){ c[tdDay(me,x.p,k).t]++; });
+    h+='<button type="button" data-tdd="'+k+'" aria-pressed="'+(k===TR.day)+'" aria-label="'+esc(tdDate(k)+': легко '+c.easy+", рівно "+c.even+", дбайливо "+c.care)+'"><small>'+(i?ORB_WD[dt.getDay()]:"сьогодні")+'</small><b>'+dt.getDate()+'</b><i>'+['easy','even','care'].map(function(t){ return c[t]?'<u style="flex:'+c[t]+';background:'+TD_T[t][1]+'"></u>':''; }).join('')+'</i></button>'; }
+  return '<div class="tdstrip">'+h+'</div>'; }
+function tdSum(L){ var me=getActive(), g={easy:[],care:[]}; L.forEach(function(x){ var r=tdDay(me,x.p,TR.day); if(g[r.t]) g[r.t].push(x.p.n); });
+  var f=function(a){ return a.slice(0,3).join(', ')+(a.length>3?" і ще "+(a.length-3):''); };
+  return '<div class="tdsum"><h3>'+(TR.day===todayKey?"Сьогодні":esc(tdDate(TR.day)))+' · день '+TD_AN[TD_Z.indexOf(tdZ(TR.day))]+'</h3>'+(g.easy.length?'<p><em style="--t:'+TD_T.easy[1]+'">легко</em>'+esc(f(g.easy))+'</p>':'')+(g.care.length?'<p><em style="--t:'+TD_T.care[1]+"\">дбайливо</em>"+esc(f(g.care))+'</p>':'')+(!g.easy.length&&!g.care.length?"<p>Рівне тло з усіма.</p>":'')+'</div>'; }
+// месяц всего дерева: строка — человек, клетка — день
+function tdMonth(L){ var me=getActive(), o=TR.off||0, K=[], hd='', h=''; for(var i=0;i<30;i++) K.push(shiftKey(todayKey,o+i));
+  K.forEach(function(k,i){ var d=+k.slice(8); hd+='<span'+(k===TR.day?' class="on"':'')+'>'+(i===0||(d%5===0&&i>2)||(d===1&&i>2)?d:'')+'</span>'; });
+  L.forEach(function(x){ h+='<div class="tdmr"><b>'+esc(trNm(x.p.n))+'</b><div>'+K.map(function(k){ return '<i data-tdd="'+k+'" class="'+tdDay(me,x.p,k).t+(k===TR.day?' on':'')+'"></i>'; }).join('')+'</div></div>'; });
+  return "<div class=\"trpan tdm\"><div class=\"tdmh\"><button type=\"button\" data-tdm=\"-30\" aria-label=\"Раніше\""+(o<=0?' disabled':'')+'>‹</button><h3>'+esc(tdDate(K[0])+' — '+tdDate(K[29]))+"</h3><button type=\"button\" data-tdm=\"30\" aria-label=\"Далі\">›</button></div><div class=\"tdmr tdmn\"><b></b><div>"+hd+'</div></div>'+h+"<p>30 днів наперед по всіх людях. Натисни на клітинку, і дерево покаже цей день.</p></div>"; }
+var ORB_MONN=["Січень","Лютий","Березень","Квітень","Травень","Червень","Липень","Серпень","Вересень","Жовтень","Листопад","Грудень"];
 function trLeaf(x,y,r,c){ return '<path transform="translate('+x.toFixed(1)+' '+y.toFixed(1)+') rotate('+r+')" d="M0 0C5 -7 14 -7 19 0C14 7 5 7 0 0Z" fill="'+c+'" opacity=".5"/>'; }
 function trBranch(x0,y0,x1,y1,c,w){ var d='M'+x0+' '+y0+' C'+x0+' '+(y0+(y1-y0)*.75)+' '+(x0+(x1-x0)*.45)+' '+y1+' '+x1+' '+y1, s=x1<x0?-1:1;
   return '<path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="'+(w+7)+'" stroke-linecap="round" opacity=".16"/><path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round"/>'
@@ -10129,8 +10177,9 @@ function trSay(list){ var used={}; return list.map(function(q){ var t=q.t; if(!t
   q.z=(t.tone==='mix'?[pk(t.ease),pk(t.talk)]:t.tone==='talk'?[pk(t.talk),pk(t.ease)]:t.tone==='pull'?[pk(t.pull),pk(t.ease)]:[pk(t.ease)]).filter(Boolean); return q; }); }
 function trNm(n){ n=String(n||''); var w=n.split(/[\s-]+/)[0]; return n.length>11&&w.length>1?w:n; }   // round view: first word of a long name
 function trPic(p){ var h=invHeroSrc(p); return h.src?'<img src="'+h.src+'" alt="" decoding="async" onerror="this.remove()">':''; }
-function trHead(own,n){ return "<div class=\"trseg\" role=\"radiogroup\" aria-label=\"Що показати\"><button type=\"button\" role=\"radio\" data-trm=\"me\" aria-checked=\""+own+"\">Зі мною</button><button type=\"button\" role=\"radio\" data-trm=\"all\" aria-checked=\""+!own+'"'+(n<2?' disabled':'')+">Між собою</button></div>"
-  +'<div class="trleg">'+['ease','pull','talk','mix'].map(function(k){ return '<span style="--t:'+TR_T[k][1]+'">'+TR_T[k][0]+'</span>'; }).join('')+'</div>'; }
+function trHead(own,n){ var dy=TR.mode==='day', T=dy?TD_T:TR_T, K=dy?['easy','even','care']:['ease','pull','talk','mix'];
+  return "<div class=\"trseg\" role=\"radiogroup\" aria-label=\"Що показати\">"+[['day',"По днях"],['me',"Зв’язок"],['all',"Між собою"]].map(function(q){ return '<button type="button" role="radio" data-trm="'+q[0]+'" aria-checked="'+(TR.mode===q[0])+'"'+(q[0]==='all'&&n<2?' disabled':'')+'>'+q[1]+'</button>'; }).join('')+'</div>'
+  +(dy?'':'<div class="trleg">'+K.map(function(k){ return '<span style="--t:'+T[k][1]+'">'+T[k][0]+'</span>'; }).join('')+'</div>'); }
 // «Между собой»: выбранный — в центре, остальные (и ты) вокруг; всё на одном экране
 function trRing(L,W){
   var me=getActive(), sel=L.filter(function(x){ return x.i===TR.sel; })[0]||null, A=sel?sel.p:me, O=(sel?[{p:me,i:-1}]:[]).concat(L.filter(function(x){ return x!==sel; }));
@@ -10149,6 +10198,7 @@ function trRing(L,W){
 }
 function trHTML(L,W){
   if(TR.mode==='all') return trRing(L,W);
+  var dy=TR.mode==='day'; if(dy&&!TR.day) TR.day=todayKey;
   var me=getActive(), H=invHeroSrc(me), C=W/2, y=186, svg='', out='', pos={}, cx=[Math.round(W*.225),Math.round(W*.775)], R=54, side=0, free=null, bot=0;
   var row1=194;   // height of a row: medallion 108 + badge + name + map name + day
   TR_G.forEach(function(g){ var P=L.filter(function(x){ return (x.p.r||'')===g[0]||(!g[0]&&!W3.REL_WORD[x.p.r]); }); if(!P.length) return;
@@ -10158,33 +10208,43 @@ function trHTML(L,W){
     y+=2; });
   y=Math.max(y,bot)+6;
   var end=0; L.forEach(function(x){ end=Math.max(end,pos[x.i].jy); });
-  L.forEach(function(x){ var o=pos[x.i]; x.tn=trTone(me,x.p); svg+=trBranch(C,o.jy,o.x+(o.s?-R:R),o.y,x.tn?TR_T[x.tn.tone][1]:'#6E5E9E',3.5); });
-  var body=L.map(function(x){ var o=pos[x.i], T=x.tn&&TR_T[x.tn.tone], hs=invHeroSrc(x.p), card=pplCard(x).replace('class="pplp"','class="pplp trp"').replace('style="','style="left:'+(o.x-78)+'px;top:'+(o.y-54)+'px;');
+  L.forEach(function(x){ var o=pos[x.i]; x.tn=dy?null:trTone(me,x.p); x.T=dy?TD_T[(x.td=tdDay(me,x.p,TR.day)).t]:x.tn&&TR_T[x.tn.tone]; svg+=trBranch(C,o.jy,o.x+(o.s?-R:R),o.y,x.T?x.T[1]:'#6E5E9E',dy&&x.td.t!=='even'?5:3.5); });
+  var body=L.map(function(x){ var o=pos[x.i], T=x.T, hs=invHeroSrc(x.p), card=pplCard(x).replace('class="pplp"','class="pplp trp'+(dy?' tdp '+x.td.t:'')+'"').replace('style="','style="'+(dy?'--t:'+T[1]+';':'')).replace('style="','style="left:'+(o.x-78)+'px;top:'+(o.y-54)+'px;');
     if(hs.src) card=card.replace(/(<span class="pplmi">)[\s\S]*?(<\/span><\/span>)/,'$1'+trPic(x.p)+'$2');
     return T?card.replace('<b>','<em style="--t:'+T[1]+'">'+T[0]+'</em><b>'):card; }).join('');
   // ствол: три сплетённые нити, сужается и тает книзу
   var tr=function(ph,amp,w,o){ var d='', yy=166, st=16; for(;yy<=end+40;yy+=st){ var q=1-(yy-166)/(end-120); d+=(d?' L':'M')+(C+Math.sin(yy/46+ph)*amp*Math.max(.25,q)).toFixed(1)+' '+yy; } return '<path d="'+d+'" fill="none" stroke="url(#trk)" stroke-width="'+w+'" stroke-linecap="round" stroke-linejoin="round" opacity="'+o+'"/>'; };
   var trunk='<defs><linearGradient id="trk" gradientUnits="userSpaceOnUse" x1="0" y1="160" x2="0" y2="'+(end+40)+'"><stop offset="0" stop-color="#F2D98F"/><stop offset=".6" stop-color="#C79A4B"/><stop offset="1" stop-color="#C79A4B" stop-opacity="0"/></linearGradient></defs>'+tr(0,6,3.5,.95)+tr(2.1,6,3,.7)+tr(4.2,6,2.5,.5);
-  return trHead(true,L.length)+'<div class="trbox" style="height:'+(y-8)+'px"><svg width="'+W+'" height="'+(y-8)+'" aria-hidden="true">'+trunk+svg+'</svg>'
-    +'<div class="trme"><span>'+(H.src?'<img src="'+H.src+'" alt="" decoding="async" onerror="this.remove()">':'')+"</span><b>Ти</b><small>"+esc(H.name)+'</small></div>'+out+body+'</div>';
+  return trHead(true,L.length)+(dy?tdStrip(L)+tdSum(L):'')+'<div class="trbox" style="height:'+(y-8)+'px"><svg width="'+W+'" height="'+(y-8)+'" aria-hidden="true">'+trunk+svg+'</svg>'
+    +'<div class="trme"><span>'+(H.src?'<img src="'+H.src+'" alt="" decoding="async" onerror="this.remove()">':'')+"</span><b>Ти</b><small>"+esc(H.name)+'</small></div>'+out+body+'</div>'+(dy?tdMonth(L):'');
 }
 function trDraw(){ var top=$('ppl-top'), g=top&&(top.querySelector('.trwrap')||top.querySelector('.pplgrid')); if(!g||!h4On()) return; var L=pplList(); if(!L.length) return;
-  if(TR.mode==='all'&&(L.length<2)) TR.mode='me';
-  var W=Math.min(420,Math.round(top.clientWidth||350)); var w=document.createElement('div'); w.className='trwrap'; w.style.width=W+'px'; w.innerHTML=trHTML(L,W); g.replaceWith(w); polish(w);
+  if(TR.mode==='all'&&(L.length<2)) TR.mode='day';
+  var W=Math.min(420,Math.round(top.clientWidth||350)); var w=document.createElement('div'); w.className='trwrap'; w.style.width=W+'px'; w.innerHTML=trHTML(L,W); var os=g.querySelector&&g.querySelector('.tdstrip'), sx=os?os.scrollLeft:0; g.replaceWith(w); var ns=w.querySelector('.tdstrip'); if(ns) ns.scrollLeft=sx; polish(w);
   var ld=top.querySelector('.orblead'); if(ld&&!ld.dataset.tr){ ld.dataset.tr=1; var lc=ld.querySelector('.h4loc'); if(lc) lc.remove(); }
-  if(ld&&ld.firstChild) ld.firstChild.textContent=TR.mode==='all'?"Колір лінії — чим ці двоє пов’язані.":"Кільце — який у людини сьогодні день."; }
+  if(ld&&ld.firstChild) ld.firstChild.textContent=TR.mode==='day'?"Колір — тло дня між вами, не прогноз.":TR.mode==='all'?"Колір лінії — чим ці двоє пов’язані.":"Кільце — який у людини сьогодні день."; }
 var _trTop=orbPeopleTop;
 orbPeopleTop=function(){ var r=_trTop.apply(this,arguments); try{ trDraw(); if(window.AGP4&&AGP4.pairCatalog&&!TR.cat){ TR.cat=1; AGP4.pairCatalog().then(trDraw,function(){ TR.cat=0; }); } }catch(e){} return r; };
 W3.treeDraw=trDraw;
 document.addEventListener('click',function(e){ var t=e.target, x; if(!t||!t.closest) return;
   if((x=t.closest('[data-trm]'))){ TR.mode=x.getAttribute('data-trm'); trDraw(); return; }
+  if((x=t.closest('.trwrap [data-tdd]'))){ TR.day=x.getAttribute('data-tdd'); trDraw(); return; }
+  if((x=t.closest('.trwrap [data-tdm]'))){ TR.off=Math.max(0,(TR.off||0)+(+x.getAttribute('data-tdm'))); trDraw(); return; }
   if((x=t.closest('[data-tropen]'))){ pplOpen(+x.getAttribute('data-tropen')); return; }
   if((x=t.closest('[data-trsel]'))){ TR.sel=+x.getAttribute('data-trsel'); trDraw(); } },true);
 window.addEventListener('resize',function(){ clearTimeout(TR.rt); TR.rt=setTimeout(function(){ if($('s-links')&&$('s-links').classList.contains('on')) trDraw(); },200); });
+// «Вы по дням» в карточке человека
+function tdCal(i,ym,sel){ var p=loadPeople()[i], me=getActive(), y=+ym.slice(0,4), m=+ym.slice(5,7), n=new Date(y,m,0).getDate(), off=(new Date(y,m-1,1,12).getDay()+6)%7, h='', r=tdDay(me,p,sel);
+  ['Пн','Вт','Ср','Чт','Пт','Сб',"Нд"].forEach(function(w){ h+='<small>'+w+'</small>'; }); for(var o=0;o<off;o++) h+='<span></span>';
+  for(var d=1;d<=n;d++){ var k=ym+'-'+('0'+d).slice(-2); h+='<button type="button" data-tdc="'+k+'" class="'+tdDay(me,p,k).t+(k===sel?' on':'')+(k===todayKey?' now':'')+'" aria-label="'+esc(tdDate(k)+', '+TD_T[tdDay(me,p,k).t][0])+'">'+d+'</button>'; }
+  return "<div class=\"tdmh\"><button type=\"button\" data-tdcm=\"-1\" aria-label=\"Минулий місяць\">‹</button><h3>"+ORB_MONN[m-1]+' '+y+"</h3><button type=\"button\" data-tdcm=\"1\" aria-label=\"Наступний місяць\">›</button></div><div class=\"tdcal\">"+h+'</div><div class="tdwhy"><em style="--t:'+TD_T[r.t][1]+'">'+TD_T[r.t][0]+'</em><b>'+(sel===todayKey?"Сьогодні":esc(tdDate(sel)))+'</b><p>'+esc(tdWhy(r,p.n))+'</p></div>'; }
+document.addEventListener('click',function(e){ var b=e.target&&e.target.closest&&e.target.closest('.tdbox'), x; if(!b) return; var i=+b.dataset.i;
+  if((x=e.target.closest('[data-tdc]'))) b.dataset.sel=x.getAttribute('data-tdc'); else if((x=e.target.closest('[data-tdcm]'))){ var q=b.dataset.ym.split('-'), nd=new Date(+q[0],+q[1]-1+(+x.getAttribute('data-tdcm')),1,12); b.dataset.ym=nd.getFullYear()+'-'+('0'+(nd.getMonth()+1)).slice(-2); b.dataset.sel=b.dataset.ym===todayKey.slice(0,7)?todayKey:b.dataset.ym+'-01'; } else return;
+  b.querySelector('.tdin').innerHTML=tdCal(i,b.dataset.ym,b.dataset.sel); });
 // дневник о человеке
 function trNotes(i){ var p=loadPeople()[i], N=p&&p.dn||[]; return N.map(function(z,k){ return {z:z,k:k}; }).reverse().map(function(q){ return '<div class="trn"><small>'+esc(String(q.z.d).split('-').reverse().join('.'))+'</small><p>'+esc(q.z.t)+'</p><button type="button" data-trdel="'+i+':'+q.k+"\" aria-label=\"Видалити запис\">×</button></div>"; }).join(''); }
 var _trOpen=pplOpen;
-pplOpen=function(i){ var r=_trOpen.apply(this,arguments); try{ var s=$('orb-sheet'), at=s&&s.querySelector('.pplnf'); if(at&&h4On()&&!s.querySelector('.trdn')) at.insertAdjacentHTML('beforebegin',"<div class=\"pplbox trdn\"><b>Щоденник</b><p>Що важливо пам’ятати про цю людину. Видно тільки на цьому телефоні.</p><textarea rows=\"2\" maxlength=\"600\" aria-label=\"Новий запис\" placeholder=\"Про що говорили, що подарувати\"></textarea><button class=\"orbbtn\" type=\"button\" data-trsave=\""+i+"\">Записати</button><div class=\"trns\">"+trNotes(i)+'</div></div>'); }catch(e){} return r; };
+pplOpen=function(i){ var r=_trOpen.apply(this,arguments); try{ var s=$('orb-sheet'), at=s&&s.querySelector('.pplnf'); if(at&&h4On()&&!s.querySelector('.trdn')) { var sl=TR.mode==='day'&&TR.day||todayKey; at.insertAdjacentHTML('beforebegin','<div class="pplbox tdbox" data-i="'+i+'" data-ym="'+sl.slice(0,7)+'" data-sel="'+sl+"\"><b>Ви по днях</b><div class=\"tdin\">"+tdCal(i,sl.slice(0,7),sl)+'</div></div>'); } if(at&&!s.querySelector('.trdn')) at.insertAdjacentHTML('beforebegin',"<div class=\"pplbox trdn\"><b>Щоденник</b><p>Що важливо пам’ятати про цю людину. Видно тільки на цьому телефоні.</p><textarea rows=\"2\" maxlength=\"600\" aria-label=\"Новий запис\" placeholder=\"Про що говорили, що подарувати\"></textarea><button class=\"orbbtn\" type=\"button\" data-trsave=\""+i+"\">Записати</button><div class=\"trns\">"+trNotes(i)+'</div></div>'); }catch(e){} return r; };
 document.addEventListener('click',function(e){ var t=e.target, x, a, i; if(!t||!t.closest) return;
   if((x=t.closest('[data-trsave]'))){ i=+x.getAttribute('data-trsave'); var b=x.closest('.trdn'), ta=b.querySelector('textarea'), v=ta.value.trim(); if(!v) return; a=loadPeople(); if(!a[i]) return; (a[i].dn=a[i].dn||[]).push({d:todayKey,t:v}); savePeople(a); ta.value=''; b.querySelector('.trns').innerHTML=trNotes(i); return; }
   if((x=t.closest('[data-trdel]'))){ var q=x.getAttribute('data-trdel').split(':'); a=loadPeople(); i=+q[0]; if(!a[i]||!a[i].dn) return; if(x.dataset.sure){ a[i].dn.splice(+q[1],1); savePeople(a); x.closest('.trns').innerHTML=trNotes(i); } else { x.dataset.sure=1; x.textContent="Видалити?"; } } });
