@@ -1,0 +1,11 @@
+const M='agm-c367b9a1b7-'+registration.scope,C='agc-07bb21078e-'+registration.scope,K=["engine.8787a67193.js","engine.1bad8f4c24.js","app.da3ba4bc8a.js","app.b7f10e8565.js","app.7c104437e9.js","app.1847df0f9f.js"];
+addEventListener('install',e=>{e.waitUntil(skipWaiting())});
+addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>/^ag[mc]-/.test(n)&&n.endsWith(registration.scope)&&n!==M&&n!==C).map(n=>caches.delete(n)))).then(()=>clients.claim()))});
+const save=(n,q,r)=>{if(r&&r.ok&&r.status===200){const c=r.clone();caches.open(n).then(x=>x.put(q,c)).catch(()=>{})}return r};
+const key=q=>{const u=new URL(q.url);u.search='';u.hash='';return u.href};
+const first=(n,q)=>caches.open(n).then(c=>c.match(key(q))).then(h=>h||fetch(q).then(r=>save(n,key(q),r)));
+const fresh=(q,ms)=>{const k=key(q),old=caches.open(C).then(c=>c.match(k)).then(h=>h||caches.match(k));const net=fetch(q).then(r=>save(C,k,r));return old.then(h=>h?Promise.race([net.catch(()=>h),new Promise(s=>setTimeout(()=>s(h),ms))]):net)};
+addEventListener('fetch',e=>{const q=e.request,u=new URL(q.url);if(q.method!=='GET'||u.origin!==location.origin||!u.href.startsWith(registration.scope)||q.headers.has('range'))return;const p=u.href.slice(registration.scope.length);
+if(/^(app|fonts|engine)\.[0-9a-f]{10}\./.test(p))return e.respondWith(first(M,q));
+if(/(^|\/)(illustrations|ephem|geo)\//.test(p))return e.respondWith(first(M,q));
+if(q.mode==='navigate'||/\.(json|js|css|html)$/.test(p)||p==='')e.respondWith(fresh(q,3000))});
