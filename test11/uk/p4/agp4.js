@@ -596,7 +596,7 @@
       var d = document.createElement('div'); d.innerHTML = cardHTML(k.key); var hh = d.querySelector('.agp-hh'); if (hh) g[duoKind(k.key)].push(hh.textContent);
     });
     var e = g.ease.length, t = g.talk.length;
-    g.tone = partner && !D.minor && g.pull.length ? 'pull' : !e && !t ? (g.pull.length ? 'pull' : 'calm') : e > t ? 'ease' : t > e ? 'talk' : 'mix';
+    g.tone = partner && !D.minor && g.pull.length ? 'pull' : !e && !t ? (g.pull.length ? 'pull' : 'calm') : !t ? 'ease' : t >= e ? 'talk' : 'mix';   // «easy» only without a single card of friction: by majority 86 % of random pairs were «easy» (31.12)
     return g;
   }
   W.AGP4 = { version: '1.2.0', openPair: openPair, pairTone: pairTone, pairCatalog: pairCatalog, renderToc: renderToc, open: open, renderSphere: function (el, j, meta) { ensureCss(); el.classList.add('agp'); el.innerHTML = sphereHTML(j, meta); }, close: close, catalog: catalog, _html: sphereHTML };
