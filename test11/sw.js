@@ -1,4 +1,4 @@
-const M='agm-79e5892670-'+registration.scope,C='agc-2148636c09-'+registration.scope,K=["engine.749f2a4bcb.js","fonts.66f63b4c3f.css","app.97f4818610.js","app.cec02bcc17.js"];
+const M='agm-79e5892670-'+registration.scope,C='agc-ba2bd44926-'+registration.scope,K=["engine.749f2a4bcb.js","fonts.66f63b4c3f.css","app.7af59ac1b5.js","app.205f3ed858.js"];
 addEventListener('install',e=>{e.waitUntil(Promise.all([caches.open(M).then(c=>c.addAll(K)),caches.open(C).then(c=>c.addAll(['./','index.html'])),caches.open(M).then(c=>c.add('ephem/v1/index.json'))]).catch(()=>{}).then(()=>skipWaiting()))});
 addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>/^ag[mc]-/.test(n)&&n.endsWith(registration.scope)&&n!==M&&n!==C).map(n=>caches.delete(n)))).then(()=>caches.open(M)).then(c=>c.keys().then(q=>Promise.all(q.filter(r=>/\/(app|fonts|engine)\.[0-9a-f]{10}\./.test(r.url)&&!K.some(k=>r.url.endsWith(k))).map(r=>c.delete(r))))).then(()=>clients.claim()))});
 const save=(n,q,r)=>{if(r&&r.ok&&r.status===200){const c=r.clone();caches.open(n).then(x=>x.put(q,c)).catch(()=>{})}return r};
