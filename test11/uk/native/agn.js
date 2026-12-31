@@ -74,6 +74,8 @@
     'paywall.unavailable': "Покупки працюють у версії з App Store. Тут — лише перегляд цін.",
     'paywall.error': "Покупка не пройшла. Гроші не списано. Спробуй ще раз пізніше.",
     'paywall.done': "Готово. Дякуємо!",
+    'paywall.server': "Зараз немає зв’язку із сервером. Гроші не списано. Спробуй трохи пізніше.",
+    'paywall.consent_one': "Людина, чиї дані я вводжу, згодна, що її дата, час і місто народження підуть на розрахунок розбору.",
     'settings.delete.title': "Видалити мої дані",
     'settings.delete.body': "Зітремо з цього телефона карти, людей із розділу «Люди», журнал, листи й налаштування. Якщо в тебе є акаунт — ще й акаунт, замовлення та файли розборів на сервері. Повернути це буде неможливо.",
     'settings.delete.body_local': "Зітремо з цього телефона карти, людей із розділу «Люди», журнал, листи в майбутнє, налаштування та заплановані сповіщення. Ця версія застосунку зберігає все лише на телефоні й нічого не надсилає на сервер, тому стирати там нічого. Повернути це буде неможливо.",   // 1.0 (AG_IAP off, no account): only the device
@@ -404,6 +406,116 @@
     }
   };
 
+
+  // ------------------------------------------------------------------ server (1.1, BACKEND-PLAN §12): account, order, reading
+  // Nothing leaves the phone until the person buys. The order of steps protects the money: account → chart → intent are
+  // saved BEFORE the store asks to pay; if any of them fails, the store is not opened at all.
+  var server = (function () {
+    var refreshing = null, syncing = null, cities = null, mem = {};
+    function on() { return iapOn() && !!(CFG.supabaseUrl && CFG.supabaseAnonKey); }
+    function base() { return CFG.supabaseUrl.replace(/\/$/, ''); }
+    function sess() { return store.getJSON('ag_sb_session', null); }
+    function keep(j) {
+      if (!j || !j.access_token || !j.user) throw new Error('auth');
+      var s = { access_token: j.access_token, refresh_token: j.refresh_token, exp: Date.now() + (j.expires_in || 3600) * 1000, uid: j.user.id };
+      store.setJSON('ag_sb_session', s); return s;
+    }
+    function post(path, body, token) {
+      return fetch(base() + path, { method: 'POST', headers: { 'content-type': 'application/json', apikey: CFG.supabaseAnonKey, authorization: 'Bearer ' + (token || CFG.supabaseAnonKey), prefer: 'return=representation' }, body: JSON.stringify(body) });
+    }
+    function json(res) { return res.text().then(function (t) { var j = null; try { j = t ? JSON.parse(t) : null; } catch (e) {} if (!res.ok) { var er = new Error('HTTP ' + res.status + ' ' + String(j && (j.message || j.msg) || '').slice(0, 120)); er.status = res.status; throw er; } return j; }); }
+    // create: a new anonymous account is made only for a purchase and only when there was none; a lost one is never replaced
+    // silently — its purchases would disappear from the phone without a word
+    function session(create) {
+      var s = sess();
+      if (!s) return create ? post('/auth/v1/signup', {}).then(json).then(keep) : Promise.resolve(null);
+      if (!s.exp || s.exp - Date.now() > 60000) return Promise.resolve(s);
+      refreshing = refreshing || post('/auth/v1/token?grant_type=refresh_token', { refresh_token: s.refresh_token }).then(json).then(keep)
+        .then(function (x) { refreshing = null; return x; }, function (e) { refreshing = null; throw e; });
+      return refreshing;
+    }
+    function rpc(fn, body, s) { return post('/rest/v1/rpc/' + fn, body || {}, s.access_token).then(json); }
+    function get(q, s) { return fetch(base() + '/rest/v1/' + q, { headers: { apikey: CFG.supabaseAnonKey, authorization: 'Bearer ' + s.access_token } }).then(json); }
+    // the server keeps a GeoNames id, the phone keeps coordinates: the nearest catalogue city within ≈ 20 km
+    function cityId(p) {
+      var g = p.g; if (!g && typeof W.cityOf === 'function') { var c = W.cityOf(p.c || 0); g = c && { lat: c[3], lon: c[1] }; }
+      if (!g || !isFinite(g.lat)) return Promise.reject(new Error('city'));
+      cities = cities || fetch("uk/geo/cities.json").then(function (r) { return r.json(); }).then(function (j) { return j.cities; });
+      return cities.then(function (L) {
+        var best = null, bd = 0.18, k = Math.cos(g.lat * Math.PI / 180);
+        L.forEach(function (c) { var a = c[2] - g.lat, b = (c[3] - g.lon) * k, d = Math.sqrt(a * a + b * b); if (d < bd - 1e-9 || (best && Math.abs(d - bd) < 1e-6 && c[6] > best[6])) { bd = d; best = c; } });
+        if (!best) throw new Error('city'); return best[0];
+      });
+    }
+    function rkey(d, t, c, x) { return [d, t || 'x', c, x].join('|'); }
+    function keyOf(p) { return cityId(p).then(function (c) { return rkey(p.d, p.nt ? '' : p.t, c, p.s === 'f' ? 'f' : 'm'); }); }
+    function isPerson(p) { return (store.getJSON('ag_people', []) || []).some(function (x) { return x.d === p.d && x.t === p.t && x.n === p.n; }); }
+    function ensureChart(p, s, consent) {
+      return cityId(p).then(function (cid) {
+        var t = p.nt ? null : p.t, sex = p.s === 'f' ? 'f' : 'm';
+        return get('charts?select=id,kind,birth_date,birth_time,city_id,sex_for_luck', s).then(function (L) {
+          var hit = L.filter(function (c) { return rkey(c.birth_date, c.birth_time && c.birth_time.slice(0, 5), c.city_id, c.sex_for_luck) === rkey(p.d, t, cid, sex); })[0];
+          if (hit) return hit.id;
+          var own = !isPerson(p), self = own && !L.some(function (c) { return c.kind === 'self'; });
+          if (!own && !consent) throw new Error('consent');
+          // the label never carries a name: the server does not need to know whose chart it is
+          return post('/rest/v1/charts', { user_id: s.uid, kind: self ? 'self' : 'person', label: own ? 'own' : 'person', birth_date: p.d, birth_time: t, city_id: cid, sex_for_luck: sex, consent_at: self ? null : new Date().toISOString() }, s.access_token)
+            .then(json).then(function (r) { return r[0].id; });
+        });
+      });
+    }
+    // → {intent, uid}: call before the store sheet
+    function prepare(id, ctx) {
+      return session(true).then(function (s) {
+        return ensureChart(ctx.profile, s, ctx.consent).then(function (a) { return id === PAIR ? ensureChart(ctx.partner, s, ctx.consent).then(function (b) { return [a, b]; }) : [a, null]; })
+          .then(function (c) { return post('/rest/v1/purchase_intents', { product_id: id, chart_id: c[0], chart_b_id: c[1], lang: (document.documentElement.lang || 'uk').slice(0, 2) === 'ru' ? 'ru' : 'uk' }, s.access_token).then(json); })
+          .then(function (r) { return { intent: r[0].id, uid: s.uid }; });
+      });
+    }
+    // orders on the phone follow the server; a ready reading is downloaded once and then opens without a network
+    function sync() {
+      if (!on() || !sess()) return Promise.resolve({ orders: 0 });
+      syncing = syncing || session(false).then(function (s) {
+        var open = ent().orders.filter(function (o) { return o.intent && !o.oid; });
+        return Promise.all(open.map(function (o) { return rpc('claim_my_purchase', { p_intent: o.intent }, s).then(function (oid) { return oid && [o.intent, oid]; }, function () { return null; }); })).then(function (got) {
+          return rpc('my_readings', {}, s).then(function (L) {
+            var known = [store.getJSON('ag_active', null)].concat(store.getJSON('ag_mine', []) || [], store.getJSON('ag_people', []) || []).filter(function (p) { return p && p.d; });
+            return Promise.all(known.map(function (p) { return keyOf(p).then(function (k) { return [k, p]; }, function () { return null; }); })).then(function (M) {
+              var by = {}; M.forEach(function (x) { if (x) by[x[0]] = by[x[0]] || x[1]; });
+              var e = ent(); got.forEach(function (g) { if (g) e.orders.forEach(function (o) { if (o.intent === g[0]) o.oid = g[1]; }); });
+              var live = {}, rk = function (c) { return c && by[rkey(c.date, c.time, c.city_id, c.sex)]; };
+              L.forEach(function (x) {
+                live[x.order_id] = 1; var o = e.orders.filter(function (y) { return y.oid === x.order_id; })[0], a = rk(x.chart), b = rk(x.chart_b);
+                if (!o && x.product !== 'sphere' && a && (x.product !== 'pair' || b)) { o = { product: x.product, chart: x.product === 'pair' ? pairKey(a, b) : chartKey(a), oid: x.order_id }; e.orders.push(o); }
+                if (!o) return; o.status = x.status; o.eta = x.eta; o.rid = x.reading_id || null;
+                var list = o.product === 'pair' ? e.pairs : e.full; if (list.indexOf(o.chart) < 0) list.push(o.chart);
+              });
+              // refunded or gone on the server: the lock comes back
+              e.orders.filter(function (o) { return o.oid && !live[o.oid]; }).forEach(function (o) {
+                store.remove('ag_rd_' + o.rid); delete mem[o.rid]; e.orders.splice(e.orders.indexOf(o), 1);
+                var list = o.product === 'pair' ? e.pairs : e.full; if (!e.orders.some(function (y) { return y.chart === o.chart && y.product === o.product; })) { var i = list.indexOf(o.chart); if (i >= 0) list.splice(i, 1); }
+              });
+              setEnt(e);
+              return Promise.all(e.orders.filter(function (o) { return o.rid; }).map(function (o) { return load(o.rid).catch(function () {}); })).then(function () { return { orders: L.length }; });
+            });
+          });
+        });
+      }).then(function (x) { syncing = null; return x; }, function (e) { syncing = null; log('server sync failed', String(e && e.message || e)); return { error: String(e && e.message || e) }; });
+      return syncing;
+    }
+    function load(rid) {
+      if (mem[rid]) return Promise.resolve(mem[rid]);
+      var c = store.getJSON('ag_rd_' + rid, null); if (c) return Promise.resolve(mem[rid] = c);
+      return session(false).then(function (s) { if (!s) throw new Error('no account'); return get('reading_spheres?select=sphere_id,body&reading_id=eq.' + encodeURIComponent(rid), s); }).then(function (L) {
+        if (!L.length) throw new Error('empty reading'); var m = {}; L.forEach(function (x) { m[x.sphere_id] = x.body; }); mem[rid] = m; store.setJSON('ag_rd_' + rid, m); return m; });
+    }
+    function sphere(id, profile) {   // null — there is no reading for this chart on the server (yet)
+      var k = chartKey(profile), o = ent().orders.filter(function (x) { return x.product === 'full' && x.chart === k && x.rid; })[0];
+      return o ? load(o.rid).then(function (m) { return m[id] || null; }) : Promise.resolve(null);
+    }
+    return { on: on, session: session, prepare: prepare, sync: sync, sphere: sphere, cityId: cityId, needsConsent: function (p) { return !!p && isPerson(p); } };
+  })();
+
   var purchases = {
     PRODUCTS: PRODUCTS,
     ready: function () { return initRC(); },
@@ -459,8 +571,12 @@
           return { ok: false, reason: 'store_unavailable' };
         }
         var sp = storeProducts[id]; if (!sp) return { ok: false, reason: 'product_not_loaded' };
-        return RC.purchaseStoreProduct({ product: sp }).then(function (r) {
-          return grant(id, ctx, r.transaction && r.transaction.transactionIdentifier).then(function () { return { ok: true }; });
+        if (!server.on()) return { ok: false, reason: 'server_unavailable' };   // never take money that no server will hear about
+        return server.prepare(id, ctx).then(function (pr) { return RC.logIn({ appUserID: pr.uid }).then(function () { return pr; }); }).catch(function (e) { log('order not prepared', String(e && e.message || e)); return null; }).then(function (pr) {
+          if (!pr) return { ok: false, reason: 'server_unavailable' };
+          return RC.purchaseStoreProduct({ product: sp }).then(function (r) {
+            return grant(id, ctx, r.transaction && r.transaction.transactionIdentifier, pr.intent).then(function () { setTimeout(server.sync, 4000); return { ok: true }; });
+          });
         }).catch(function (e) { return { ok: false, reason: e && (e.userCancelled || e.code === '1') ? 'cancelled' : 'error', error: String(e && e.message || e) }; });
       });
     },
@@ -477,29 +593,29 @@
       return initRC().then(function (live) {
         if (!live) { var e0 = ent(); return { ok: true, found: e0.full.length + e0.orders.length, stub: true }; }
         return RC.restorePurchases().then(function (r) {
-          var n = countFull(r && r.customerInfo), e = ent(); e.found = n; setEnt(e); return { ok: true, found: n };
+          var n = countFull(r && r.customerInfo), e = ent(); e.found = n; setEnt(e); return server.sync().then(function () { return { ok: true, found: n }; });
         }).catch(function (e) { return { ok: false, error: String(e && e.message || e) }; });
       });
     }
   };
   // Consumable: the order goes to Supabase through the RevenueCat webhook (wave 4); on the phone the order is kept with
   // status 'queued' and the chart counts as bought, so the reading screen shows the honest state (APP-SPEC §5.4).
-  function grant(id, ctx, tx) {
+  function grant(id, ctx, tx, intent) {
     var e = ent(), k = ctx && ctx.profile ? chartKey(ctx.profile) : '';
     if (id === FULL) {
       if (k && e.full.indexOf(k) < 0) e.full.push(k);
-      e.orders.push({ product: 'full', chart: k, tx: tx || null, ts: new Date().toISOString(), status: 'queued' });
+      e.orders.push({ product: 'full', chart: k, tx: tx || null, intent: intent || null, ts: new Date().toISOString(), status: 'queued' });
     }
     if (id === PAIR && ctx && ctx.profile && ctx.partner) {
       var pk = pairKey(ctx.profile, ctx.partner);
       if (e.pairs.indexOf(pk) < 0) e.pairs.push(pk);
-      e.orders.push({ product: 'pair', chart: pk, tx: tx || null, ts: new Date().toISOString(), status: 'queued', consent: true });
+      e.orders.push({ product: 'pair', chart: pk, tx: tx || null, intent: intent || null, ts: new Date().toISOString(), status: 'queued', consent: true });
     }
     setEnt(e); return Promise.resolve(e);
   }
   function renderPaywall(opts, resolve) {
     var id = opts.product === PAIR ? PAIR : FULL, pr = price(id), stub = stubMode(), isPair = id === PAIR;
-    var names = isPair ? { a: opts.nameA || '', b: opts.nameB || '' } : null;
+    var names = isPair ? { a: opts.nameA || '', b: opts.nameB || '' } : null, ask = isPair || server.needsConsent(opts.profile);   // someone else's birth data — only with their consent
     var html = '<div class="agn-x"><button data-a="close" aria-label="' + esc(t('paywall.close')) + '">✕</button></div>'
       + '<h2 class="agn-h">' + esc(t(isPair ? 'paywall.title.pair' : 'paywall.title.full')) + '</h2>'
       + '<p class="agn-lead">' + esc(t(isPair ? (opts.rel && opts.rel !== 'partner' ? 'paywall.lead.pair_other' : 'paywall.lead.pair2') : 'paywall.lead.full2', names)) + '</p>'
@@ -508,9 +624,9 @@
       + '<p class="agn-sm">' + esc(t(isPair ? 'paywall.data_pair' : 'paywall.data')) + '</p>'   // #15: честно — для разбора данные уходят на сервер
       + (!isPair && opts.profile && opts.profile.nt ? '<p class="agn-sm">' + esc(t('paywall.nt')) + '</p>' : '')   // #15: без времени рождения — честно, чего не будет
       // the second person's birth data leave the phone only with their consent (PAIR-SPEC, privacy policy)
-      + (isPair ? '<label class="agn-sm" style="display:flex;gap:10px;align-items:flex-start;margin:10px 0 0"><input type="checkbox" data-consent="1" style="width:20px;height:20px;flex:none;margin:0">'
-        + '<span>' + esc(t('paywall.consent', names)) + '</span></label>' : '')
-      + '<button class="agn-btn" data-buy="' + id + '"' + (isPair ? ' disabled' : '') + '>' + esc(t('paywall.buy.once', { price: pr })) + '</button></div>';
+      + (ask ? '<label class="agn-sm" style="display:flex;gap:10px;align-items:flex-start;margin:10px 0 0"><input type="checkbox" data-consent="1" style="width:20px;height:20px;flex:none;margin:0">'
+        + '<span>' + esc(t(isPair ? 'paywall.consent' : 'paywall.consent_one', names)) + '</span></label>' : '')
+      + '<button class="agn-btn" data-buy="' + id + '"' + (ask ? ' disabled' : '') + '>' + esc(t('paywall.buy.once', { price: pr })) + '</button></div>';
     if (stub) html += '<p class="agn-sm">' + esc(t('paywall.unavailable')) + '</p>';
     html += '<button class="agn-btn ghost" data-a="close">' + esc(t('paywall.close')) + '</button>'
       + '<div class="agn-links"><button data-a="restore">' + esc(t('paywall.restore')) + '</button>'
@@ -529,11 +645,11 @@
       if (b) {
         var btns = el.querySelectorAll('[data-buy]'); for (var i = 0; i < btns.length; i++) btns[i].disabled = true;
         if (cb && !cb.checked) return;
-        purchases.buy(b, { profile: opts.profile, partner: opts.partner }).then(function (r) {
+        purchases.buy(b, { profile: opts.profile, partner: opts.partner, consent: !!(cb && cb.checked) }).then(function (r) {
           for (var i = 0; i < btns.length; i++) btns[i].disabled = false;
           if (r.ok) { msg.textContent = t('paywall.done'); setTimeout(function () { finish({ shown: true, bought: true, product: b }); }, 700); }
           else if (r.reason === 'cancelled') msg.textContent = '';
-          else msg.textContent = r.reason === 'store_unavailable' ? t('paywall.unavailable') : t('paywall.error');
+          else msg.textContent = r.reason === 'store_unavailable' ? t('paywall.unavailable') : r.reason === 'server_unavailable' ? t('paywall.server') : t('paywall.error');
         });
       }
     });
@@ -558,12 +674,12 @@
     hasAccount: function () { return !!account(); },
     run: function () {
       var acc = account();
-      var server = !acc ? Promise.resolve('none') : (!CFG.supabaseUrl ? Promise.resolve('failed') :
-        fetch(CFG.supabaseUrl.replace(/\/$/, '') + '/functions/v1/delete-account', {
-          method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + acc.access_token, apikey: CFG.supabaseAnonKey || '' },
+      var srvDone = !acc ? Promise.resolve('none') : (!CFG.supabaseUrl ? Promise.resolve('failed') :
+        server.session(false).then(function (fresh) { return fetch(CFG.supabaseUrl.replace(/\/$/, '') + '/functions/v1/delete-account', {   // a fresh token: 401 on an expired one used to read as «deleted»
+          method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + fresh.access_token, apikey: CFG.supabaseAnonKey || '' },
           body: JSON.stringify({ confirm: 'DELETE' })
-        }).then(function (r) { return r.ok || r.status === 401 ? 'deleted' : 'failed'; }).catch(function () { return 'failed'; }));
-      return server.then(function (srv) {
+        }); }).then(function (r) { return r.ok || r.status === 401 ? 'deleted' : 'failed'; }).catch(function () { return 'failed'; }));
+      return srvDone.then(function (srv) {
         return notify.cancelAll().then(function () {
           var keep = srv === 'failed' ? { ag_sb_session: store.get('ag_sb_session') } : {};   // keep the token to retry the server part
           var keys = store.keys();
@@ -608,6 +724,7 @@
       AGN.flags.synth = CFG.synth === true;   // «◈ Что видят системы» in the sphere (П2; 1.0: false)
       if (!iapOn()) closeOverlay('paywall');
       initRC();                                       // no await: the store loads in the background
+      server.sync(); D.addEventListener('visibilitychange', function () { if (D.visibilityState === 'visible') server.sync(); });
       return AGN.info;
     });
   });
@@ -616,7 +733,7 @@
     version: VERSION, native: NATIVE, platform: PLATFORM,
     flags: { storeBuild: false, noExternalPay: false, iap: false, synth: false },   // iap: in-app purchases (1.0: false)   // storeBuild: hide Telegram payment, prices in UAH, waitlists
     ready: ready, store: store, charts: charts, session: { count: sessionNo },
-    distress: distress, notify: notify, purchases: purchases, deleteData: deleteData, test: test, events: events,
+    distress: distress, notify: notify, purchases: purchases, deleteData: deleteData, server: server, test: test, events: events,
     t: t, _cfg: CFG, _overlay: { open: openOverlay, close: closeOverlay }
   };
   // #15: «Поделиться» картинкой (шаг 1 «Карты», балл дня). WKWebView и браузеры — Web Share API с файлом;

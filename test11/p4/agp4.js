@@ -26,8 +26,8 @@
     'p4.buy': 'Полный разбор — {price}', 'p4.buy_note': '{price} разово: все 46 сфер, части 4–10 и PDF. Не подписка.',
     'p4.wait_title': 'Разбор готовится',
     'p4.pair_wait': 'Текст пишется по вашим картам и проходит проверку — это не мгновенно. Статус: {status}. Сферы появятся здесь по мере готовности.',
-    'p4.wait': 'Текст пишется по твоей карте и проходит проверку — это не мгновенно. Статус: {status}. Сферы появятся здесь по мере готовности.',
-    'p4.wait_toc': 'Разбор готовится: сферы появятся по мере готовности.',
+    'p4.wait': 'Текст пишется по твоей карте и проходит проверку — это не мгновенно. Статус: {status}. Разбор откроется здесь целиком, когда будут готовы все сферы.',
+    'p4.wait_toc': 'Разбор готовится: он откроется здесь целиком.',
     'p4.pair_cap': 'Вы вдвоём', 'p4.pair_lead': 'Что возникает между вами: где вы усиливаете друг друга и где трётесь. Без процентов «совместимости» и прогнозов, чем закончится союз.',
     'p4.pair_who': 'Кто вы друг для друга', 'p4.pair_for_a': '{b} для тебя', 'p4.pair_for_b': 'Как тебя видит {b}',
     'p4.pair_today': 'Сегодня у вас двоих', 'p4.pair_between': 'Что между вами', 'p4.pair_spheres': '12 сфер пары',
@@ -51,7 +51,7 @@
     'p4.todo_label': 'Что с этим делать', 'p4.teaser_h': 'Что сойдётся в полном разборе', 'p4.teaser2': 'В разборе темы «{title}» эти системы сводятся в один текст: где они совпадают — опора, где расходятся — твой выбор, и к каждому выводу — что делать.', 'p4.teaser_tail': 'Разбор сведёт это в один текст: где источники согласны, где спорят и что с этим делать.',
     'p4.pair_only': 'Только в разборе пары',
     'p4.rel_q': 'Кто это тебе? От этого зависят названия сфер пары.',
-    'p4.status.queued': 'в очереди', 'p4.status.writing': 'пишется', 'p4.status.review': 'на проверке', 'p4.status.ready': 'готова'
+    'p4.status.queued': 'в очереди', 'p4.status.writing': 'пишется', 'p4.status.review': 'на проверке', 'p4.status.ready': 'готова', 'p4.status.paid': 'в очереди', 'p4.status.failed': 'задерживается, мы уже разбираемся'
   };
   // 1.0 without purchases (AGN.flags.iap false, decision 01.10): buy buttons and locks are off through
   // purchases.buttonsVisible(); lines that promise the full reading take UI_RU p4.soon.* («скоро в приложении», no price)
@@ -126,6 +126,7 @@
     var key = sample ? 'sample/' + id : 'readings/' + encodeURIComponent(A() ? A().purchases.chartKey(profile) : '') + '/' + id;
     if (cache[key]) return Promise.resolve(cache[key]);
     var url = sample ? BASE + 'sample/sphere_' + id + '.json' : BASE + 'readings/' + encodeURIComponent(A().purchases.chartKey(profile)) + '/sphere_' + id + '.json';
+    if (!sample && A() && A().server && A().server.on()) return A().server.sphere(id, profile).then(function (j) { if (!j) throw new Error('not ready'); return j; });   // 1.1: a bought reading comes from the server
     return getJSON(url).then(function (j) { cache[key] = j; return j; });
   }
   function owned(profile) { var a = A(); return !!(a && a.purchases.can('full', { profile: profile })); }
@@ -143,7 +144,7 @@
     var sample = isSample(profile), a = A(), salesOff = a ? !a.purchases.buttonsVisible() : true, full = owned(profile);
     var tiers = sample ? (c.sample_tiers || {}) : {};
     var h = '<div class="agp-sample" data-open="' + esc(c.sample_id) + '" data-sample="1" role="button"><div class="agp-cap">' + (iapOn() ? 'Пример разбора' : 'Пример сферы') + ' · карта основателя</div><b>Сфера ' + esc(c.sample_id) + ' — ' + esc(c.sample_title) + '</b><div class="agp-note">' + (full ? 'Так выглядит каждая из 46 сфер.' : iapOn() ? 'Открыта бесплатно: так выглядит каждая из 46 сфер.' : 'Так выглядит полный текст сферы.') + '</div></div>';   // #15, баг 9; 1.0: the reading is not a product yet (review 06.10c)
-    if (full && !sample) h += '<p class="agp-note">' + esc(tx('p4.wait_toc')) + '</p>';
+    if (full && !sample && (a.purchases.order(profile) || {}).status !== 'ready') h += '<p class="agp-note">' + esc(tx('p4.wait_toc')) + '</p>';
     else if (!full && !(opts && opts.groups)) h += '<p class="agp-note">' + esc(tx('p4.free_note')) + '</p>';   // #15 (A48): в пути «Карты» это уже сказано вводной шага 5
     // #14: opts.groups — показ по шести группам вопросов человека ({title, what, ids}); без него — киты шаблона v2.1
     var byId = {}; c.spheres.forEach(function (s) { byId[s.id] = s; });
@@ -387,7 +388,7 @@
           return founderJSON(id).then(function (j) { j = Object.assign({}, j, { title: s.title, kit_title: s.kit_title });
             screen(sphereHTML(j, { caption: 'Пример полного текста · карта основателя. Для этой карты полный разбор не заказан' }), j.title); })
             .catch(function () { screen('<p class="agp-note">Для этой карты полный разбор не заказан — ниже бесплатная часть сферы.</p>' + partialHTML(s, profile), s.title); }); }   // bundle without the founder's spheres (store build)
-        return sphereJSON(id, profile, false).then(show)
+        return sphereJSON(id, profile, false).then(function (j) { screen(sphereHTML(Object.assign({}, j, { title: s.title, kit_title: s.kit_title })), s.title); })   // a short sphere of a bought reading is a finished text, not a stub
           .catch(function () { screen(waitHTML(s, profile), s.title); });   // bought, text not delivered yet → honest status
       }
       var el = screen(partialHTML(s, profile), s.title);
@@ -586,7 +587,19 @@
       + '<p class="agp-sit">' + esc(tx('p4.pair_wait_title')) + '.</p><p class="agp-note">' + esc(tx('p4.pair_wait', { status: tx('p4.status.' + st) })) + '</p>';
   }
 
-  W.AGP4 = { version: '1.2.0', openPair: openPair, pairCatalog: pairCatalog, renderToc: renderToc, open: open, renderSphere: function (el, j, meta) { ensureCss(); el.classList.add('agp'); el.innerHTML = sphereHTML(j, meta); }, close: close, catalog: catalog, _html: sphereHTML };
+  // 1.1 (31.12): the tree of people asks for the tone of any two charts and one headline of each group — same keys and headlines as «Вы вдвоём»
+  function pairTone(a, b, partner) {
+    var D = pdata(a, b); if (!D || !pfree) return null;
+    var g = { pull: [], ease: [], talk: [] };
+    W.AGDUO.keys(D.A, D.B).forEach(function (k) {
+      if (!(partner && !D.minor) && (k.key === 'duo_peach' || k.key.indexOf('duo_gua') === 0)) return;
+      var d = document.createElement('div'); d.innerHTML = cardHTML(k.key); var hh = d.querySelector('.agp-hh'); if (hh) g[duoKind(k.key)].push(hh.textContent);
+    });
+    var e = g.ease.length, t = g.talk.length;
+    g.tone = partner && !D.minor && g.pull.length ? 'pull' : !e && !t ? (g.pull.length ? 'pull' : 'calm') : e > t ? 'ease' : t > e ? 'talk' : 'mix';
+    return g;
+  }
+  W.AGP4 = { version: '1.2.0', openPair: openPair, pairTone: pairTone, pairCatalog: pairCatalog, renderToc: renderToc, open: open, renderSphere: function (el, j, meta) { ensureCss(); el.classList.add('agp'); el.innerHTML = sphereHTML(j, meta); }, close: close, catalog: catalog, _html: sphereHTML };
   D.addEventListener('agn:purchases', function () { var slot = D.getElementById('agp4-slot'); if (slot && slot.__agpProfile) renderToc(slot, slot.__agpProfile, slot.__agpOpts); });
   D.addEventListener('agn:locks', function () { var slot = D.getElementById('agp4-slot'); if (slot && slot.__agpProfile) renderToc(slot, slot.__agpProfile, slot.__agpOpts); });
 })();

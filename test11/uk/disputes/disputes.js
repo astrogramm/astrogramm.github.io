@@ -19,7 +19,7 @@
   var AXES = ['tempo', 'support', 'stage', 'finish', 'risk', 'order'];
   var CLASSES = ["планети", "цифри", 'цикл'];
   var SIGN_SLUG = ['aries', 'taurus', 'gemini', 'cancer', 'leo', 'virgo', 'libra', 'scorpio', 'sagittarius', 'capricorn', 'aquarius', 'pisces'];
-  var SIGN_RU = ['Овен', "Телець", "Близнюки", 'Рак', 'Лев', "Діва", "Терези", "Скорпіон", "Стрілець", "Козеріг", "Водолій", "Риби"];
+  var SIGN_RU = ['Овен', "Телець", "Близнюки", 'Рак', 'Лев', "Діва", "Терези", "Скорпіон", "Стрілець", "Козоріг", "Водолій", "Риби"];
   var PLANETS = [["Сонце", 'sun'], ["Місяць", 'moon'], ["Меркурій", 'mercury'], ['Венера', 'venus'], ['Марс', 'mars'], ["Юпітер", 'jupiter'], ['Сатурн', 'saturn']];
   var GAN = '甲乙丙丁戊己庚辛壬癸';
   var STEM_SLUG = ['jia', 'yi', 'bing', 'ding', 'wu', 'ji', 'geng', 'xin', 'ren', 'gui'];
