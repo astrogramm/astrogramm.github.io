@@ -1,6 +1,6 @@
-const M='agm-79e5892670-'+registration.scope,C='agc-394a9193db-'+registration.scope,K=["engine.8787a67193.js","engine.1bad8f4c24.js","app.85b88dc203.js","app.66a682f191.js","app.a8b5eda7a2.js","app.95fe899169.js"];
-addEventListener('install',e=>{e.waitUntil(skipWaiting())});
-addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>/^ag[mc]-/.test(n)&&n.endsWith(registration.scope)&&n!==M&&n!==C).map(n=>caches.delete(n)))).then(()=>clients.claim()))});
+const M='agm-79e5892670-'+registration.scope,C='agc-773327b005-'+registration.scope,K=["engine.3b8d8f6e69.js","fonts.66f63b4c3f.css","app.118e2ed26d.js","app.81fd4f601c.js"];
+addEventListener('install',e=>{e.waitUntil(Promise.all([caches.open(M).then(c=>c.addAll(K)),caches.open(C).then(c=>c.addAll(['./','index.html'])),caches.open(M).then(c=>c.add('ephem/v1/index.json'))]).catch(()=>{}).then(()=>skipWaiting()))});
+addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>/^ag[mc]-/.test(n)&&n.endsWith(registration.scope)&&n!==M&&n!==C).map(n=>caches.delete(n)))).then(()=>caches.open(M)).then(c=>c.keys().then(q=>Promise.all(q.filter(r=>/\/(app|fonts|engine)\.[0-9a-f]{10}\./.test(r.url)&&!K.some(k=>r.url.endsWith(k))).map(r=>c.delete(r))))).then(()=>clients.claim()))});
 const save=(n,q,r)=>{if(r&&r.ok&&r.status===200){const c=r.clone();caches.open(n).then(x=>x.put(q,c)).catch(()=>{})}return r};
 const key=q=>{const u=new URL(q.url);u.search='';u.hash='';return u.href};
 const first=(n,q)=>caches.open(n).then(c=>c.match(key(q))).then(h=>h||fetch(q).then(r=>save(n,key(q),r)));
@@ -8,4 +8,4 @@ const fresh=(q,ms)=>{const k=key(q),old=caches.open(C).then(c=>c.match(k)).then(
 addEventListener('fetch',e=>{const q=e.request,u=new URL(q.url);if(q.method!=='GET'||u.origin!==location.origin||!u.href.startsWith(registration.scope)||q.headers.has('range'))return;const p=u.href.slice(registration.scope.length);
 if(/^(app|fonts|engine)\.[0-9a-f]{10}\./.test(p))return e.respondWith(first(M,q));
 if(/(^|\/)(illustrations|ephem|geo)\//.test(p))return e.respondWith(first(M,q));
-if(q.mode==='navigate'||/\.(json|js|css|html)$/.test(p)||p==='')e.respondWith(fresh(q,3000))});
+if(q.mode==='navigate'||/\.(json|js|css|html|txt)$/.test(p)||p==='')e.respondWith(fresh(q,3000))});
