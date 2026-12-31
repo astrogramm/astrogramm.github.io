@@ -1,4 +1,4 @@
-const M='agm-c367b9a1b7-'+registration.scope,C='agc-07bb21078e-'+registration.scope,K=["engine.8787a67193.js","engine.1bad8f4c24.js","app.da3ba4bc8a.js","app.b7f10e8565.js","app.7c104437e9.js","app.1847df0f9f.js"];
+const M='agm-c367b9a1b7-'+registration.scope,C='agc-e7f02d0945-'+registration.scope,K=["engine.8787a67193.js","engine.1bad8f4c24.js","app.85b88dc203.js","app.745b67d9cd.js","app.a8b5eda7a2.js","app.f30878b7d6.js"];
 addEventListener('install',e=>{e.waitUntil(skipWaiting())});
 addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>/^ag[mc]-/.test(n)&&n.endsWith(registration.scope)&&n!==M&&n!==C).map(n=>caches.delete(n)))).then(()=>clients.claim()))});
 const save=(n,q,r)=>{if(r&&r.ok&&r.status===200){const c=r.clone();caches.open(n).then(x=>x.put(q,c)).catch(()=>{})}return r};
