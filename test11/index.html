@@ -1659,6 +1659,15 @@ html.ui4 #fullread .psec h4{justify-content:flex-start;gap:10px}html.ui4 #fullre
 .tdcal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.tdcal small{text-align:center;font-size:12px;color:#BDB1DB}.tdcal button{height:44px;border:0;border-radius:12px;font:600 16px/1 var(--font-body);cursor:pointer;color:#E9E2FA;background:#2C2350}
 .tdcal button.easy{background:rgba(111,224,160,.26);color:#A6F3C6}.tdcal button.care{background:rgba(255,169,94,.27);color:#FFD0A3}.tdcal button.now{box-shadow:inset 0 0 0 2px rgba(242,217,143,.55)}.tdcal button.on{box-shadow:inset 0 0 0 2px #FFF6E2}
 .tdwhy{margin-top:12px}.tdwhy>b{color:#F6F1E6!important;font-size:16px!important;letter-spacing:0!important;text-transform:none!important}
+
+.tdhh{margin:20px 0 10px}.tdhp{display:flex;gap:8px;overflow-x:auto;margin:0 -20px;padding:2px 20px 6px;scrollbar-width:none}.tdhp::-webkit-scrollbar{display:none}
+.tdhp button{flex:0 0 76px;border:0;background:none;padding:0;color:#F6F1E6;cursor:pointer;text-align:center}.tdhp span{display:block;width:72px;height:72px;margin:0 auto;border-radius:50%;overflow:hidden;box-sizing:border-box;border:3px solid var(--t);background:#2A1B55;box-shadow:0 0 16px -4px var(--t)}.tdhp img{width:100%;height:100%;object-fit:contain;object-position:50% 20%}
+.tdhp b{display:block;margin-top:7px;font:600 14px/1.2 var(--font-body);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tdhp em{display:block;margin-top:2px;font:600 13px/1.2 var(--font-body);color:var(--t)}.tdadd{margin-top:16px}
+.tdcal button.mk{position:relative}.tdcal button.mk::after{content:'';position:absolute;left:50%;bottom:5px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:#F6E2A3}
+.tdmk,.tdbest{margin-top:16px;padding-top:14px;border-top:1px solid rgba(217,185,103,.2)}.pplbox .tdmk>b,.pplbox .tdbest>b{display:block;color:#F6F1E6;font:600 16px/1.3 var(--font-body);letter-spacing:0;text-transform:none}
+.tdmk>div,.tdbest>div{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.tdmk button,.tdbest button{min-height:46px;padding:6px 4px;border-radius:14px;border:1px solid rgba(149,140,174,.4);background:#2C2350;color:#E9E2FA;font:600 15px/1.2 var(--font-body);cursor:pointer}
+.tdmk button[aria-pressed=true]{border-color:var(--t);color:var(--t);box-shadow:inset 0 0 0 1px var(--t)}.tdbest button{border-color:rgba(111,224,160,.5);background:rgba(111,224,160,.14);color:#A6F3C6}.tdbest button.on{box-shadow:inset 0 0 0 2px #FFF6E2}.tdbest small{display:block;font:500 12px/1.3 var(--font-body);color:#CFE9DA}
+.tdmk p,.tdbest p{margin:8px 0 0;font-size:14px;line-height:1.4;color:#BDB1DB}
 </style>
 </head><body>
 <div class="stars" id="st"></div>
@@ -6438,7 +6447,7 @@ if(agn()&&AGN.ready&&AGN.ready.then) AGN.ready.then(afterBridge,afterBridge);
    после первого кадра; (2) центр ленты ставит ResizeObserver после естественной раскладки кадра, без чтения offsetLeft в коде
    отрисовки (принудительная раскладка); (3) контекст года (365 баллов) до первого кадра берётся из сохранённого, сам расчёт —
    после первого кадра частями по месяцу; разошлось — сохраняем новый и перерисовываем. Тексты и расчёт не меняются. */
-var AG_BUILD='12b0bf043592';                     // make_v12: хэш страницы — другая сборка = другой ключ сохранённого контекста
+var AG_BUILD='1c1921c59aa7';                     // make_v12: хэш страницы — другая сборка = другой ключ сохранённого контекста
 var _aff=[], _affDone=false;
 function afterFirstFrame(fn){ if(_affDone){ setTimeout(fn,0); return; } _aff.push(fn); }
 W3.afterFirstFrame=afterFirstFrame;
@@ -9676,6 +9685,7 @@ function h4HTML(a){
       +h4Chip('r',"Обережніше",hrs.bad.length?esc(hrs.bad[0]):"немає",'')
       +(x?h4Chip('','Завтра',x.sc,'<i style="color:'+(ORB_VCOL[x.v]||'#F2D06B')+'">'+esc(x.v)+'</i>'):'')+'</div>';
   }
+  h+='<div id="h4-ppl">'+tdHome()+'</div>';
   h+='<div class="h4q" id="h4-quest">'+h4QuestHTML(a)+'</div>';
   if(R&&R.py) h+="<button class=\"h4yr\" type=\"button\" data-yropen=\"1\"><span><b>Твій "+R.Y+"</b><small>особистий рік "+R.n+' · '+(R.ts?"рік "+esc(R.yname):"тема року")+'</small></span><em>'+R.n+'</em></button>';
   if(calDue()) h+="<button class=\"h4cal\" type=\"button\" data-calrem=\"1\"><b>Нагадувати щоранку</b><small>підказки дня — в календар телефона</small></button>";
@@ -10155,6 +10165,7 @@ function tdDay(a,b,k){ var D=tdZ(k), x=tdRel(D,tdBranch(a)), y=tdRel(D,tdBranch(
 W3.tdDay=tdDay; W3.tdRel=tdRel;
 function tdSide(v){ return v===2?'союз':v===1?"підтримка":v===-2?"зіткнення":v===-1?"тертя":"без зв’язку"; }
 function tdWhy(r,n){ var act={easy:"Добре тло для спільної справи й розмови, яку відкладали.",even:"Календар нічого не підсилює: як домовитеся, так і буде.",care:"Важливе краще сказати м’якше або залишити на інший день."}[r.t];
+  if(!r.x&&!r.y) return 'День '+r.an+" не зачіпає жодної з ваших карт. "+act;
   return 'День '+r.an+". Для тебе: "+tdSide(r.x)+'. '+n+': '+tdSide(r.y)+'. '+act; }
 function tdDate(k){ var p=k.split('-'); return (+p[2])+' '+ORB_MON[+p[1]-1]; }
 function tdStrip(L){ var me=getActive(), h=''; for(var i=0;i<14;i++){ var k=shiftKey(todayKey,i), dt=new Date(k+'T12:00:00'), c={easy:0,even:0,care:0}; L.forEach(function(x){ c[tdDay(me,x.p,k).t]++; });
@@ -10236,11 +10247,37 @@ window.addEventListener('resize',function(){ clearTimeout(TR.rt); TR.rt=setTimeo
 // «Вы по дням» в карточке человека
 function tdCal(i,ym,sel){ var p=loadPeople()[i], me=getActive(), y=+ym.slice(0,4), m=+ym.slice(5,7), n=new Date(y,m,0).getDate(), off=(new Date(y,m-1,1,12).getDay()+6)%7, h='', r=tdDay(me,p,sel);
   ['Пн','Вт','Ср','Чт','Пт','Сб',"Нд"].forEach(function(w){ h+='<small>'+w+'</small>'; }); for(var o=0;o<off;o++) h+='<span></span>';
-  for(var d=1;d<=n;d++){ var k=ym+'-'+('0'+d).slice(-2); h+='<button type="button" data-tdc="'+k+'" class="'+tdDay(me,p,k).t+(k===sel?' on':'')+(k===todayKey?' now':'')+'" aria-label="'+esc(tdDate(k)+', '+TD_T[tdDay(me,p,k).t][0])+'">'+d+'</button>'; }
-  return "<div class=\"tdmh\"><button type=\"button\" data-tdcm=\"-1\" aria-label=\"Минулий місяць\">‹</button><h3>"+ORB_MONN[m-1]+' '+y+"</h3><button type=\"button\" data-tdcm=\"1\" aria-label=\"Наступний місяць\">›</button></div><div class=\"tdcal\">"+h+'</div><div class="tdwhy"><em style="--t:'+TD_T[r.t][1]+'">'+TD_T[r.t][0]+'</em><b>'+(sel===todayKey?"Сьогодні":esc(tdDate(sel)))+'</b><p>'+esc(tdWhy(r,p.n))+'</p></div>'; }
+  for(var d=1;d<=n;d++){ var k=ym+'-'+('0'+d).slice(-2); h+='<button type="button" data-tdc="'+k+'" class="'+tdDay(me,p,k).t+(k===sel?' on':'')+(k===todayKey?' now':'')+(p.dm&&p.dm[k]?' mk':'')+'" aria-label="'+esc(tdDate(k)+', '+TD_T[tdDay(me,p,k).t][0])+'">'+d+'</button>'; }
+  return "<div class=\"tdmh\"><button type=\"button\" data-tdcm=\"-1\" aria-label=\"Минулий місяць\">‹</button><h3>"+ORB_MONN[m-1]+' '+y+"</h3><button type=\"button\" data-tdcm=\"1\" aria-label=\"Наступний місяць\">›</button></div><div class=\"tdcal\">"+h+'</div><div class="tdwhy"><em style="--t:'+TD_T[r.t][1]+'">'+TD_T[r.t][0]+'</em><b>'+(sel===todayKey?"Сьогодні":esc(tdDate(sel)))+'</b><p>'+esc(tdWhy(r,p.n))+'</p></div>'+tdMark(p,sel)+tdBestHTML(p,sel); }
 document.addEventListener('click',function(e){ var b=e.target&&e.target.closest&&e.target.closest('.tdbox'), x; if(!b) return; var i=+b.dataset.i;
-  if((x=e.target.closest('[data-tdc]'))) b.dataset.sel=x.getAttribute('data-tdc'); else if((x=e.target.closest('[data-tdcm]'))){ var q=b.dataset.ym.split('-'), nd=new Date(+q[0],+q[1]-1+(+x.getAttribute('data-tdcm')),1,12); b.dataset.ym=nd.getFullYear()+'-'+('0'+(nd.getMonth()+1)).slice(-2); b.dataset.sel=b.dataset.ym===todayKey.slice(0,7)?todayKey:b.dataset.ym+'-01'; } else return;
+  if((x=e.target.closest('[data-tdc]'))){ b.dataset.sel=x.getAttribute('data-tdc'); b.dataset.ym=b.dataset.sel.slice(0,7); } else if((x=e.target.closest('[data-tdcm]'))){ var q=b.dataset.ym.split('-'), nd=new Date(+q[0],+q[1]-1+(+x.getAttribute('data-tdcm')),1,12); b.dataset.ym=nd.getFullYear()+'-'+('0'+(nd.getMonth()+1)).slice(-2); b.dataset.sel=b.dataset.ym===todayKey.slice(0,7)?todayKey:b.dataset.ym+'-01'; } else return;
   b.querySelector('.tdin').innerHTML=tdCal(i,b.dataset.ym,b.dataset.sel); });
+// 1.1 (Саша 31.12 «добавляй и улучшай»): «Сегодня с людьми» на главной
+var tdHt=0;
+function tdHome(){ try{ var L=pplList(), me=getActive(); if(!L.length) return "<button class=\"h4cal tdadd\" type=\"button\" data-tdgo=\"1\"><b>З ким сьогодні легко?</b><small>додай близьку людину й побачиш ваше тло на кожен день</small></button>";
+  if(!tdBranch(me)||L.some(function(x){ return !tdBranch(x.p); })){ if(tdHt++<12) setTimeout(tdHomeDraw,700); return ''; }
+  var O={easy:0,care:1,even:2}; L=L.map(function(x){ x.td=tdDay(me,x.p,todayKey); return x; }).sort(function(a,b){ return O[a.td.t]-O[b.td.t]||Math.abs(b.td.s)-Math.abs(a.td.s)||a.i-b.i; });
+  return "<div class=\"h4h tdhh\">Сьогодні з людьми</div><div class=\"tdhp\">"+L.slice(0,12).map(function(x){ var T=TD_T[x.td.t]; return '<button type="button" data-tdhop="'+x.i+'" style="--t:'+T[1]+'" aria-label="'+esc(x.p.n+': '+T[0])+'"><span>'+trPic(x.p)+'</span><b>'+esc(trNm(x.p.n))+'</b><em>'+T[0]+'</em></button>'; }).join('')+'</div>'; }catch(e){ return ''; } }
+function tdHomeDraw(){ var q=$('h4-ppl'); if(q&&h4On()){ q.innerHTML=tdHome(); polish(q); } }
+// отметки «как прошёл день вдвоём» и дневник переживают правку карточки; главная видит новых людей сразу
+var _tdAdd=addPerson; addPerson=function(p){ try{ loadPeople().forEach(function(o){ if(o.n===p.n&&o.d===p.d){ if(o.dn&&!p.dn) p.dn=o.dn; if(o.dm&&!p.dm) p.dm=o.dm; } }); }catch(e){} return _tdAdd.apply(this,arguments); };
+var _tdSave=savePeople; savePeople=function(){ var r=_tdSave.apply(this,arguments); setTimeout(tdHomeDraw,0); return r; };
+// ближайшие лучшие дни для разговора: 30 дней, сначала те, где день поддерживает обоих
+function tdBest(p){ var me=getActive(), a=[]; for(var i=0;i<30;i++){ var k=shiftKey(todayKey,i), r=tdDay(me,p,k); if(r.t==='easy') a.push({k:k,s:r.s,b:r.x>0&&r.y>0?1:0}); }
+  return a.sort(function(x,y){ return y.b-x.b||y.s-x.s||(x.k<y.k?-1:1); }).slice(0,3).sort(function(x,y){ return x.k<y.k?-1:1; }); }
+function tdBestHTML(p,sel){ var B=tdBest(p); if(!B.length) return ''; return "<div class=\"tdbest\"><b>Коли краще поговорити</b><div>"+B.map(function(q){ var dt=new Date(q.k+'T12:00:00'); return '<button type="button" data-tdc="'+q.k+'"'+(q.k===sel?' class="on"':'')+'><small>'+(q.k===todayKey?"сьогодні":ORB_WD[dt.getDay()])+'</small>'+esc(tdDate(q.k))+'</button>'; }).join('')+"</div><p>Три найм’якші дні на 30 днів наперед.</p></div>"; }
+// сверка: отметка человека против цвета дня, рядом — сколько вышло бы наугад
+var TD_M=[['easy','легко'],['even',"звичайно"],['care','непросто']];
+function tdCheck(p){ var me=getActive(), M=p.dm||{}, K=Object.keys(M).filter(function(k){ return k<=todayKey; }), n=K.length, hit=0, c={easy:0,even:0,care:0}, m={easy:0,even:0,care:0};
+  K.forEach(function(k){ var t=tdDay(me,p,k).t; if(t===M[k]) hit++; c[t]++; m[M[k]]++; });
+  return {n:n,hit:hit,rnd:n?Math.round((c.easy*m.easy+c.even*m.even+c.care*m.care)/n):0}; }
+W3.tdBest=tdBest; W3.tdCheck=tdCheck;
+function tdMark(p,sel){ if(sel>todayKey) return ''; var v=(p.dm||{})[sel], q=tdCheck(p);
+  return "<div class=\"tdmk\"><b>Як минув цей день удвох?</b><div role=\"group\">"+TD_M.map(function(w){ return '<button type="button" data-tdmk="'+w[0]+'" aria-pressed="'+(v===w[0])+'" style="--t:'+TD_T[w[0]][1]+'">'+w[1]+'</button>'; }).join('')+'</div><p>'+(q.n<10?"Познач чесно, навіть якщо не збіглося. Позначок: "+q.n+" з 10, потім покажемо звірку.":"Збіглося "+q.hit+" з "+q.n+". Навмання вийшло б близько "+q.rnd+'.')+'</p></div>'; }
+document.addEventListener('click',function(e){ var t=e.target, x; if(!t||!t.closest) return;
+  if((x=t.closest('[data-tdgo]'))){ orbTab('people'); return; }
+  if((x=t.closest('[data-tdhop]'))){ TR.day=todayKey; pplOpen(+x.getAttribute('data-tdhop')); return; }
+  if((x=t.closest('[data-tdmk]'))){ var b=x.closest('.tdbox'), a=loadPeople(), i=+b.dataset.i, w=x.getAttribute('data-tdmk'); if(!a[i]) return; var M=a[i].dm=a[i].dm||{}; if(M[b.dataset.sel]===w) delete M[b.dataset.sel]; else M[b.dataset.sel]=w; savePeople(a); b.querySelector('.tdin').innerHTML=tdCal(i,b.dataset.ym,b.dataset.sel); } });
 // дневник о человеке
 function trNotes(i){ var p=loadPeople()[i], N=p&&p.dn||[]; return N.map(function(z,k){ return {z:z,k:k}; }).reverse().map(function(q){ return '<div class="trn"><small>'+esc(String(q.z.d).split('-').reverse().join('.'))+'</small><p>'+esc(q.z.t)+'</p><button type="button" data-trdel="'+i+':'+q.k+"\" aria-label=\"Видалити запис\">×</button></div>"; }).join(''); }
 var _trOpen=pplOpen;

@@ -93,6 +93,7 @@
     + '.agp-row{display:flex;align-items:center;gap:10px;min-height:48px;padding:6px 0;border-bottom:1px solid var(--line-soft,rgba(236,231,246,.08));cursor:pointer}'
     + '.agp-row .n{font-size:12px;color:var(--dim,#6f6892);width:30px;font-variant-numeric:tabular-nums}.agp-row .tt{flex:1;min-width:0}.agp-row .lk{color:var(--muted,#a097c3)}'
     + '.agp-row.open .tt{color:var(--gold-light,#ffd76b)}.agp-sample{margin:10px 0 4px;padding:12px 14px;border:1px solid var(--line,rgba(201,169,74,.22));border-radius:var(--r-card,16px);cursor:pointer;background:var(--surface,#151033)}'
+    + '.agp-len[data-len="short"] .agp-full,.agp-len[data-len="full"] .agp-short{display:none}.agp-seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;margin:12px 0 16px;border-radius:22px;background:rgba(255,255,255,.06);border:1px solid rgba(217,185,103,.28)}.agp-seg button{min-height:44px;border:0;border-radius:18px;background:none;color:#E9E2FA;font:600 16px/1.2 var(--font-body,inherit);cursor:pointer}.agp-seg button[aria-checked="true"]{background:linear-gradient(180deg,#F6E2A3,#CDA04E);color:#1E1238}.agp-do{margin:8px 0 0;padding-left:20px}.agp-do li{margin:0 0 10px}'
     + '.agp-sample b{font-family:var(--font-display,Georgia,serif);font-size:19px;font-weight:600}.agp-note{font-size:13px;color:var(--muted,#a097c3);margin:6px 0}'
     + '.agp-scr{position:fixed;inset:0;z-index:8500;background:var(--bg,#0a0820);overflow-y:auto;-webkit-overflow-scrolling:touch}'
     + '.agp-in{max-width:560px;margin:0 auto;padding:max(12px,env(safe-area-inset-top)) 16px max(28px,env(safe-area-inset-bottom))}'
@@ -204,7 +205,9 @@
     var h = '<div class="agp-cap">' + esc(meta.caption || ('Сфера ' + s.id + ' · ' + (s.kit_title || ''))) + '</div>'
       + '<div class="agp-h1"><h1>' + esc(s.title) + '</h1>' + badge(tl, 1) + '</div>'
       + (st ? '<p class="agp-state">' + esc(st) + '</p>' : '')
-      + '<p class="agp-sit">' + esc(s.situation) + '</p>';
+      ;
+    var acts = (s.hot || []).filter(function (p) { return p.action; }), two = !!(s.verdict && s.simple && acts.length), head = h, len = two ? lenGet() : 'full';   // 1.1: two lengths (Sasha 31.12) — the short one is built only of whole accepted texts, nothing is cut
+    h = '<p class="agp-sit">' + esc(s.situation) + '</p>';
     if (s.dispute && s.dispute.a) {
       h += "<div class=\"agp-sec\">Де системи сперечаються</div>"
         + '<div class="agp-pl"><span class="cl">' + esc(CLASS_TXT[s.dispute.a.class] || s.dispute.a.class || '') + '</span>' + esc(cap(s.dispute.a.text)) + '</div>'
@@ -231,8 +234,14 @@
     h += acc("Ще рекомендації", s.recs && s.recs.length ? '<ul>' + s.recs.map(function (r) { return '<li>' + esc(r) + '</li>'; }).join('') + '</ul>' : '')
       + acc('Просто', esc(s.simple)) + acc("Професійно", esc(s.pro)) + acc("Мости між системами", esc(s.bridges))
       + (s.poles ? '' : acc("Як це пов’язано", esc(plainSyn(s.synthesis)))) + acc("Чому такий ярус", esc(s.tier_text)) + acc("Як це розгортається", chain);
-    return h;
+    if (!two) return head + h;
+    return head + '<div class="agp-len" data-len="' + len + "\"><div class=\"agp-seg\" role=\"radiogroup\" aria-label=\"Довжина тексту\">" + [['short', 'Коротко'], ['full', "Докладно"]].map(function (q) { return '<button type="button" role="radio" data-agplen="' + q[0] + '" aria-checked="' + (len === q[0]) + '">' + q[1] + '</button>'; }).join('') + '</div>'
+      + '<div class="agp-full">' + h + '</div>'
+      + '<div class="agp-short"><div class="agp-verd"><p>' + esc(s.verdict) + '</p></div><p>' + esc(s.simple) + "</p><div class=\"agp-sec\">Що робити</div><ul class=\"agp-do\">" + acts.map(function (p) { return '<li>' + esc(cap(p.action)) + '</li>'; }).join('') + '</ul></div></div>';
   }
+  function lenGet() { try { return localStorage.getItem('ag_len') === 'short' ? 'short' : 'full'; } catch (e) { return 'full'; } }
+  D.addEventListener('click', function (e) { var b = e.target && e.target.closest && e.target.closest('[data-agplen]'); if (!b) return; var v = b.getAttribute('data-agplen'); try { localStorage.setItem('ag_len', v); } catch (x) {}
+    D.querySelectorAll('.agp-len').forEach(function (w) { w.setAttribute('data-len', v); w.querySelectorAll('[data-agplen]').forEach(function (q) { q.setAttribute('aria-checked', String(q.getAttribute('data-agplen') === v)); }); }); });
   function screen(html, label) {
     ensureCss(); close();
     var el = D.createElement('div'); el.className = 'agp agp-scr'; el.id = 'agp-screen'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', label || 'Сфера');
