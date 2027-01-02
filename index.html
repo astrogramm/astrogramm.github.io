@@ -1,5 +1,7 @@
-<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Astrogramm</title>
-<meta http-equiv="refresh" content="0;url=/test/">
-<script>location.replace('/test/'+location.search+location.hash);</script>
+<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>Astrogramm</title>
+<script>/* the app lives in /test/. «?» and «#» are kept; an old link ?inv= or ?p= goes on after «#», so the birth data are not sent to the server a second time */
+(function(){var P=[],q=location.search.slice(1).split('&').filter(function(x){if(/^(inv|p)=/.test(x)){P.push(x);return false}return x}),h=location.hash.slice(1);if(h)P.push(h);
+if(location.search||h)history.replaceState(null,'',location.pathname);location.replace('/test/'+(q.length?'?'+q.join('&'):'')+(P.length?'#'+P.join('&'):''))})()</script>
+<noscript><meta http-equiv="refresh" content="0;url=/test/"></noscript>
 <style>html,body{margin:0;background:#0a0820;color:#e9c46a;font:17px system-ui;display:flex;min-height:100vh;align-items:center;justify-content:center}</style>
 </head><body><a href="/test/" style="color:#e9c46a">Astrogramm →</a></body></html>

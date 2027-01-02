@@ -1,0 +1,8 @@
+<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta name="referrer" content="no-referrer"><script>
+/* Root of astrogramm.github.io. Some messengers turn «#» of an invitation into «%23», and the server answers 404: the address is rebuilt here.
+   First line: the birth data leave the address bar and the history; only then the app opens with the code after «#» and wipes it itself. */
+(function(){var m=/^(.*?)(?:%(?:25)*23|%(?:25)*3F)(inv|p)(?:=|%(?:25)*3D)([^&#?\/]*)/i.exec(location.pathname);if(!m)return;
+var to='/'+m[1].replace(/^\/+/,'');history.replaceState(null,'','/404.html');location.replace(to+'#'+m[2].toLowerCase()+'='+m[3].replace(/%25/g,'%'))})()
+</script><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Astrogramm</title>
+<style>html,body{margin:0;background:#0a0820;color:#F2EEFA;font:17px/1.45 system-ui}body{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:20px;box-sizing:border-box;text-align:center}h1{margin:0;font-size:24px;color:#F6E2A3}p{margin:0}a{margin-top:16px;padding:14px 28px;border-radius:26px;background:#E6C77A;color:#1B1030;font-weight:700;text-decoration:none}</style>
+</head><body><h1>Такої сторінки немає</h1><p>Якщо це було запрошення, попроси надіслати його ще раз.</p><p lang="ru">Такой страницы нет. Если это было приглашение, попроси отправить его ещё раз.</p><a href="/">Astrogramm</a></body></html>
